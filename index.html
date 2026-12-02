@@ -47,24 +47,26 @@
   }
 
   h1 {
-    margin: 0 0 6px;
-    font-size: 22px;
+    margin: 0 0 8px;
+    font-size: 25px;
     line-height: 1.25;
     color: #ffd166;
-    text-shadow: 0 2px 10px rgba(255, 209, 102, 0.4);
+    text-shadow: 0 2px 12px rgba(255, 209, 102, 0.45);
   }
   p.subtitle {
-    margin: 0 0 16px;
+    margin: 0 0 14px;
     font-size: 14px;
+    line-height: 1.4;
     color: #d8f3dc;
-    opacity: 0.9;
+    opacity: 0.95;
+    max-width: 320px;
   }
 
   /* Поле ввода имени */
   .input-group {
     width: 100%;
     max-width: 315px;
-    margin-bottom: 16px;
+    margin-bottom: 14px;
   }
   input#userName {
     width: 100%;
@@ -90,12 +92,37 @@
     border-color: #556b6b;
   }
 
+  button {
+    margin-bottom: 18px;
+    padding: 14px 38px;
+    font-size: 17px;
+    font-weight: 700;
+    letter-spacing: 0.5px;
+    color: #fff;
+    background: linear-gradient(180deg, #ef233c 0%, #b5172c 100%);
+    border: 2px solid #ffd166;
+    border-radius: 50px;
+    cursor: pointer;
+    box-shadow: 0 6px 20px rgba(217, 4, 41, 0.5);
+    transition: transform 0.15s, opacity 0.2s;
+  }
+  button:active:not(:disabled) {
+    transform: scale(0.96);
+  }
+  button:disabled {
+    background: #2d3a3a;
+    border-color: #556b6b;
+    color: #95a5a6;
+    box-shadow: none;
+    cursor: not-allowed;
+  }
+
   /* Контейнер рулетки */
   .wheel-wrapper {
     position: relative;
     width: 320px;
     height: 320px;
-    margin: 5px auto;
+    margin: 4px auto;
     border-radius: 50%;
     padding: 9px;
     background: linear-gradient(145deg, #ffd166, #b5830d);
@@ -149,32 +176,7 @@
     height: 100%;
     border-radius: 50%;
     display: block;
-    transition: transform 4.5s cubic-bezier(0.15, 0.85, 0.15, 1);
-  }
-
-  button {
-    margin-top: 20px;
-    padding: 15px 42px;
-    font-size: 18px;
-    font-weight: 700;
-    letter-spacing: 0.5px;
-    color: #fff;
-    background: linear-gradient(180deg, #ef233c 0%, #b5172c 100%);
-    border: 2px solid #ffd166;
-    border-radius: 50px;
-    cursor: pointer;
-    box-shadow: 0 6px 20px rgba(217, 4, 41, 0.5);
-    transition: transform 0.15s, opacity 0.2s;
-  }
-  button:active:not(:disabled) {
-    transform: scale(0.96);
-  }
-  button:disabled {
-    background: #2d3a3a;
-    border-color: #556b6b;
-    color: #95a5a6;
-    box-shadow: none;
-    cursor: not-allowed;
+    transition: transform 4.8s cubic-bezier(0.15, 0.85, 0.15, 1);
   }
 
   #error-msg {
@@ -185,14 +187,14 @@
   }
 
   #result-box {
-    margin-top: 10px;
+    margin-top: 12px;
     padding: 16px 18px;
     border-radius: 16px;
     background: rgba(255, 255, 255, 0.12);
     backdrop-filter: blur(8px);
-    border: 1px solid rgba(255, 209, 102, 0.5);
+    border: 1px solid rgba(255, 209, 102, 0.55);
     width: 100%;
-    max-width: 330px;
+    max-width: 335px;
     display: none;
     flex-direction: column;
     justify-content: center;
@@ -205,26 +207,44 @@
     from { opacity: 0; transform: translateY(8px); }
     to { opacity: 1; transform: translateY(0); }
   }
+  .ticket-badge {
+    display: inline-block;
+    margin: 0 auto 8px;
+    padding: 4px 12px;
+    border-radius: 20px;
+    background: rgba(255, 209, 102, 0.2);
+    border: 1px solid #ffd166;
+    font-size: 12px;
+    font-weight: 700;
+    color: #ffd166;
+    letter-spacing: 0.5px;
+  }
   .result-label {
     font-size: 13px;
-    color: #ffd166;
-    text-transform: uppercase;
-    letter-spacing: 0.8px;
-    margin-bottom: 6px;
+    color: #d8f3dc;
+    margin-bottom: 4px;
   }
   .result-prize {
-    font-size: 19px;
+    font-size: 20px;
     font-weight: bold;
     color: #ffffff;
     line-height: 1.3;
     margin-bottom: 10px;
   }
-  .result-wish {
+  .result-screenshot {
     font-size: 13px;
+    font-weight: 600;
+    color: #ffd166;
+    background: rgba(217, 4, 41, 0.25);
+    padding: 8px 10px;
+    border-radius: 10px;
+    margin-bottom: 8px;
+  }
+  .result-wish {
+    font-size: 12px;
     color: #d8f3dc;
     line-height: 1.4;
-    padding-top: 8px;
-    border-top: 1px solid rgba(255, 209, 102, 0.25);
+    opacity: 0.9;
   }
 </style>
 </head>
@@ -234,12 +254,14 @@
   <canvas id="confetti-canvas"></canvas>
 
   <div class="content">
-    <h1>✨ С наступающим Новым 2027 годом! ✨</h1>
-    <p class="subtitle">Введи имя и узнай, что приготовил Дед Мороз</p>
+    <h1>✨ С наступающим<br>Новым 2027 годом! ✨</h1>
+    <p class="subtitle">Милая леди, введи своё имя — пусть новогоднее чудо выберет для тебя особенный сюрприз ✨</p>
     
     <div class="input-group">
       <input type="text" id="userName" placeholder="Введи своё имя" autocomplete="off">
     </div>
+
+    <button id="spinBtn" onclick="spin()">Испытать удачу</button>
 
     <div class="wheel-wrapper">
       <div class="pointer"></div>
@@ -247,21 +269,34 @@
       <canvas id="wheel" width="640" height="640"></canvas>
     </div>
 
-    <button id="spinBtn" onclick="spin()">Мой подарок</button>
     <div id="error-msg"></div>
 
     <div id="result-box">
+      <div class="ticket-badge" id="ticket-number">Номер участницы: #2027-001</div>
       <div class="result-label" id="result-label">Твой подарок:</div>
       <div class="result-prize" id="result-text"></div>
+      <div class="result-screenshot">📸 Сделай скриншот этого экрана и отправь в общий чат!</div>
       <div class="result-wish">
-        С наступающим Новым годом! 🥂✨ Пусть 2027-й принесёт море радости, ярких встреч, удачи и исполнения самых заветных желаний!
+        С наступающим Новым годом! 🥂 Пусть 2027-й исполнит самые заветные мечты!
       </div>
     </div>
   </div>
 
 <script>
-  // 8 ПРИЗОВ В НОВОГОДНЕЙ ГАММЕ
-  const prizes = [
+  // 1. ШУТОЧНЫЕ ПРИЗЫ (показываются до нажатия кнопки)
+  const prankPrizes = [
+    { lines: ["Коробок", "спичек 🔥"], color: "#9e2a2b" },
+    { lines: ["Рулетка", "строительная 📏"], color: "#1b4332" },
+    { lines: ["Дождевик", "одноразовый ☔"], color: "#c8961e" },
+    { lines: ["Наклейка", "на холодильник"], color: "#2d6a4f" },
+    { lines: ["Рулон", "скотча 📦"], color: "#7f1d1d" },
+    { lines: ["Календарик", "за 2019 год 📅"], color: "#14532d" },
+    { lines: ["Канцелярская", "скрепка 📎"], color: "#b45309" },
+    { lines: ["Пакет-майка", "из супермаркета"], color: "#581c87" }
+  ];
+
+  // 2. НАСТОЯЩИЕ ПРИЗЫ (появляются, когда колесо начинает крутиться)
+  const realPrizes = [
     { fullName: "Настольная игра для вечеринок", lines: ["Настольная игра", "для вечеринок"], color: "#9e2a2b" },
     { fullName: "Настоящие деньги", lines: ["Настоящие", "деньги 💵"], color: "#1b4332" },
     { fullName: "Бутылочка Moët", lines: ["Бутылочка", "Moët 🥂"], color: "#c8961e" },
@@ -280,8 +315,9 @@
   const resultBox = document.getElementById("result-box");
   const resultText = document.getElementById("result-text");
   const resultLabel = document.getElementById("result-label");
+  const ticketNumberEl = document.getElementById("ticket-number");
 
-  const numPrizes = prizes.length;
+  const numPrizes = realPrizes.length;
   const arc = (2 * Math.PI) / numPrizes;
   let currentRotation = 0;
 
@@ -295,17 +331,25 @@
     return Math.floor(Math.random() * max);
   }
 
-  // Отрисовка колеса (сектор 0 начинается ровно сверху под указателем)
-  function drawWheel() {
+  // Генерация красивого номера участницы
+  function generateParticipantNumber() {
+    const num = 100 + getSecureRandomInt(899); // число от 100 до 998
+    return `#2027-${num}`;
+  }
+
+  // Отрисовка колеса (принимает массив призов: шуточный или настоящий)
+  function drawWheel(prizeList) {
     const center = 320;
     const radius = 320;
-    const startOffset = -Math.PI / 2; // Сдвиг на -90 градусов (12 часов)
+    const startOffset = -Math.PI / 2; // Сдвиг на 12 часов
+
+    ctx.clearRect(0, 0, 640, 640);
 
     for (let i = 0; i < numPrizes; i++) {
       const angle = startOffset + i * arc;
       
       ctx.beginPath();
-      ctx.fillStyle = prizes[i].color;
+      ctx.fillStyle = prizeList[i].color;
       ctx.moveTo(center, center);
       ctx.arc(center, center, radius, angle, angle + arc);
       ctx.fill();
@@ -322,7 +366,7 @@
       ctx.shadowColor = "rgba(0, 0, 0, 0.75)";
       ctx.shadowBlur = 4;
 
-      const lines = prizes[i].lines;
+      const lines = prizeList[i].lines;
       const textDistance = 198;
 
       if (lines.length === 3) {
@@ -339,11 +383,11 @@
     }
   }
 
-  // Вращение с гарантированным совпадением стрелки и приза
+  // Вращение с заменой шуточных призов на настоящие
   function spin() {
     const name = nameInput.value.trim();
     if (name.length < 2) {
-      errorMsg.textContent = "Пожалуйста, введите ваше имя!";
+      errorMsg.textContent = "Пожалуйста, введи своё имя, милая леди ✨";
       nameInput.focus();
       return;
     }
@@ -351,37 +395,41 @@
     errorMsg.textContent = "";
     spinBtn.disabled = true;
     nameInput.disabled = true;
-    spinBtn.textContent = "Крутим...";
+    spinBtn.textContent = "Волшебство начинается...";
     resultBox.classList.remove("visible");
 
-    // 1. Генерируем абсолютно случайный угол поворота (7 полных оборотов + случайный угол 0..359)
+    // Мгновенно перерисовываем колесо на НАСТОЯЩИЕ призы в момент старта вращения
+    drawWheel(realPrizes);
+
+    // Генерируем абсолютно случайный угол поворота
     const randomExtraDeg = getSecureRandomInt(360);
-    // Небольшая защита от попадания ровно на золотую линию между секторами
-    const sectorSize = 360 / numPrizes; // 45 градусов
+    const sectorSize = 360 / numPrizes;
     const posInSector = randomExtraDeg % sectorSize;
     let safeExtraDeg = randomExtraDeg;
     if (posInSector < 4) safeExtraDeg += 5;
     if (posInSector > sectorSize - 4) safeExtraDeg -= 5;
 
-    currentRotation += 360 * 7 + safeExtraDeg;
+    currentRotation += 360 * 8 + safeExtraDeg; // 8 полных оборотов
     wheelCanvas.style.transform = `rotate(${currentRotation}deg)`;
 
-    // 2. Вычисляем, какой именно сектор оказался ровно на 12 часах (0 градусов) после остановки
+    // Вычисляем победивший сектор
     const finalAngle = currentRotation % 360;
     const pointerAngleOnWheel = (360 - finalAngle) % 360;
     const winningIndex = Math.floor(pointerAngleOnWheel / sectorSize);
-    const wonPrize = prizes[winningIndex].fullName;
+    const wonPrize = realPrizes[winningIndex].fullName;
+    const participantId = generateParticipantNumber();
 
     setTimeout(() => {
       spinBtn.disabled = false;
       nameInput.disabled = false;
-      spinBtn.textContent = "Мой подарок";
+      spinBtn.textContent = "Испытать удачу";
 
-      resultLabel.textContent = `${name}, твой подарок:`;
+      ticketNumberEl.textContent = `Номер участницы: ${participantId}`;
+      resultLabel.textContent = `${name}, твой настоящий подарок:`;
       resultText.textContent = wonPrize;
       resultBox.classList.add("visible");
       launchConfetti();
-    }, 4500);
+    }, 4800);
   }
 
   // --- ПАДАЮЩИЙ СНЕГ ---
@@ -434,7 +482,7 @@
 
   function launchConfetti() {
     const colors = ["#ffd166", "#ef233c", "#06d6a0", "#ffffff", "#ff9f1c"];
-    for (let i = 0; i < 100; i++) {
+    for (let i = 0; i < 110; i++) {
       confettiPieces.push({
         x: window.innerWidth / 2,
         y: window.innerHeight / 2,
@@ -478,7 +526,9 @@
   resizeCanvases();
   initSnow();
   animateSnow();
-  drawWheel();
+  
+  // При загрузке страницы рисуем шуточные призы
+  drawWheel(prankPrizes);
 </script>
 
 </body>
