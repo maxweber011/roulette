@@ -146,7 +146,7 @@
     position: relative;
     width: min(90vw, 365px);
     height: min(90vw, 365px);
-    margin: 6px auto 20px;
+    margin: 10px auto 22px;
     border-radius: 50%;
     padding: 9px;
     background: linear-gradient(145deg, #ffd166, #b5830d);
@@ -238,19 +238,24 @@
     text-shadow: 0 2px 6px rgba(0,0,0,0.5);
   }
 
-  .spinning-badge {
-    padding: 10px 22px;
-    border-radius: 30px;
-    background: rgba(255, 209, 102, 0.15);
-    border: 1px solid rgba(255, 209, 102, 0.5);
+  /* Мигающая надпись "Загрузка волшебства..." */
+  .magic-loading-text {
+    font-size: 22px;
+    font-weight: 800;
     color: #ffd166;
-    font-size: 15px;
-    font-weight: 600;
-    animation: pulseText 1.2s infinite ease-in-out;
+    text-shadow: 0 0 15px rgba(255, 209, 102, 0.7);
+    margin: 10px 0;
+    letter-spacing: 0.5px;
+    animation: magicBlink 0.9s infinite alternate ease-in-out;
   }
-  @keyframes pulseText {
-    0%, 100% { opacity: 0.7; transform: scale(0.98); }
-    50% { opacity: 1; transform: scale(1.02); }
+  .magic-loading-text.done {
+    animation: none;
+    opacity: 1;
+    transform: scale(1);
+  }
+  @keyframes magicBlink {
+    0% { opacity: 0.25; transform: scale(0.97); }
+    100% { opacity: 1; transform: scale(1.03); }
   }
 
   .result-card {
@@ -355,10 +360,9 @@
     <button class="primary-btn" onclick="startRealSpin()">Испытать удачу</button>
   </div>
 
-  <!-- ЭКРАН 3: КРУТЯЩАЯСЯ РЕАЛЬНАЯ РУЛЕТКА + УВЕЛИЧЕНИЕ ПРИЗА -->
+  <!-- ЭКРАН 3: КРУТЯЩАЯСЯ РЕАЛЬНАЯ РУЛЕТКА + МИГАЮЩАЯ ЗАГРУЗКА ВОЛШЕБСТВА -->
   <div id="screen-3" class="screen">
-    <h2>✨ Волшебство начинается! ✨</h2>
-    <p class="subtitle">Подарки превращаются в настоящие...</p>
+    <div class="magic-loading-text" id="magic-loading-text">✨ Загрузка волшебства... ✨</div>
     
     <div class="wheel-wrapper">
       <div class="pointer"></div>
@@ -370,8 +374,6 @@
         <div class="zoom-title" id="zoom-prize-text"></div>
       </div>
     </div>
-
-    <div class="spinning-badge" id="spin-status-badge">Определяем твой подарок...</div>
   </div>
 
   <!-- ЭКРАН 4: РЕЗУЛЬТАТ И НОМЕР УЧАСТНИЦЫ -->
@@ -390,7 +392,6 @@
   </div>
 
 <script>
-  // Короткие ёмкие подписи для максимального размера шрифта на колесе
   const fakePrizes = [
     { lines: ["Коробок", "спичек 🔥"], color: "#9e2a2b" },
     { lines: ["Рулетка", "3 метра"], color: "#1b4332" },
@@ -449,7 +450,7 @@
     document.getElementById(screenId).classList.add("active");
   }
 
-  // Отрисовка колеса: текст пишется поперёк самой широкой части сектора и НИКОГДА не бывает вверх ногами
+  // Классическая радиальная отрисовка от внешнего края к центру: крупно, ровно и без переворота вверх ногами
   function drawWheelOnCanvas(canvasId, prizeList) {
     const canvas = document.getElementById(canvasId);
     const ctx = canvas.getContext("2d");
@@ -477,40 +478,29 @@
       ctx.strokeStyle = "#ffd166";
       ctx.stroke();
 
-      // Вычисляем координаты центра текста ближе к внешнему краю сектора (где больше всего места)
-      const textRadius = 268;
-      const textX = center + Math.cos(midAngle) * textRadius;
-      const textY = center + Math.sin(midAngle) * textRadius;
-
+      // Текст вдоль радиуса от внешнего края к центру
       ctx.save();
-      ctx.translate(textX, textY);
-
-      // Поворачиваем текст по касательной (поперёк сектора)
-      let textRotation = midAngle + Math.PI / 2;
-      // Если сектор находится в нижней половине круга, переворачиваем надпись на 180°, чтобы она не была вверх ногами!
-      if (Math.sin(midAngle) > 0.05) {
-        textRotation += Math.PI;
-      }
-      ctx.rotate(textRotation);
-
-      ctx.textAlign = "center";
+      ctx.translate(center, center);
+      ctx.rotate(midAngle);
+      ctx.textAlign = "right";
       ctx.textBaseline = "middle";
       
-      // Максимально крупный и чёткий шрифт
-      ctx.font = "900 31px -apple-system, BlinkMacSystemFont, sans-serif";
-      ctx.lineWidth = 6;
+      ctx.font = "800 28px -apple-system, BlinkMacSystemFont, sans-serif";
+      ctx.lineWidth = 5;
       ctx.strokeStyle = "rgba(0, 0, 0, 0.8)";
       ctx.fillStyle = "#ffffff";
 
       const lines = prizeList[i].lines;
+      const outerMargin = 372; // Почти у самого внешнего обода
+
       if (lines.length === 1) {
-        ctx.strokeText(lines[0], 0, 0);
-        ctx.fillText(lines[0], 0, 0);
+        ctx.strokeText(lines[0], outerMargin, 0);
+        ctx.fillText(lines[0], outerMargin, 0);
       } else {
-        ctx.strokeText(lines[0], 0, -18);
-        ctx.fillText(lines[0], 0, -18);
-        ctx.strokeText(lines[1], 0, 18);
-        ctx.fillText(lines[1], 0, 18);
+        ctx.strokeText(lines[0], outerMargin, -17);
+        ctx.fillText(lines[0], outerMargin, -17);
+        ctx.strokeText(lines[1], outerMargin, 17);
+        ctx.fillText(lines[1], outerMargin, 17);
       }
       ctx.restore();
     }
@@ -543,11 +533,12 @@
 
   function startRealSpin() {
     const zoomOverlay = document.getElementById("prize-zoom");
-    const statusBadge = document.getElementById("spin-status-badge");
+    const magicText = document.getElementById("magic-loading-text");
     const realWheel = document.getElementById("real-wheel");
 
     zoomOverlay.classList.remove("show");
-    statusBadge.textContent = "Определяем твой подарок...";
+    magicText.textContent = "✨ Загрузка волшебства... ✨";
+    magicText.classList.remove("done");
 
     realPrizes = shuffleArray(baseRealPrizes);
     drawWheelOnCanvas("real-wheel", realPrizes);
@@ -577,7 +568,8 @@
     setTimeout(() => {
       document.getElementById("zoom-prize-text").textContent = wonPrize;
       zoomOverlay.classList.add("show");
-      statusBadge.textContent = "Поздравляем! ✨";
+      magicText.textContent = "🎉 Поздравляем! 🎉";
+      magicText.classList.add("done");
       launchConfetti();
     }, 5150);
 
