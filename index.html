@@ -150,7 +150,7 @@
   }
 
   button.primary-btn {
-    padding: 15px 42px;
+    padding: 15px 38px;
     font-size: 17px;
     font-weight: 700;
     letter-spacing: 0.5px;
@@ -291,28 +291,34 @@
     display: block;
   }
 
+  /* Всплывающая карточка вылетевшего шара */
   .winning-ball-zoom {
     position: absolute;
     top: 50%;
     left: 50%;
     transform: translate(-50%, -50%) scale(0.1);
-    width: 94%;
-    padding: 24px 18px;
+    width: 96%;
+    padding: 22px 16px;
     border-radius: 26px;
-    background: radial-gradient(circle at top, #d90429 0%, #6b0f1a 100%);
+    background: radial-gradient(circle at top, #2b2d42 0%, #141622 100%);
     border: 3px solid #ffd166;
-    box-shadow: 0 0 45px rgba(0, 0, 0, 0.9), 0 0 30px rgba(255, 209, 102, 0.7);
+    box-shadow: 0 0 45px rgba(0, 0, 0, 0.92), 0 0 25px rgba(255, 209, 102, 0.5);
     z-index: 25;
     opacity: 0;
     pointer-events: none;
-    transition: transform 0.7s cubic-bezier(0.175, 0.885, 0.32, 1.275), opacity 0.4s ease;
+    transition: transform 0.6s cubic-bezier(0.175, 0.885, 0.32, 1.275), opacity 0.35s ease;
     display: flex;
     flex-direction: column;
     align-items: center;
   }
+  .winning-ball-zoom.real-win {
+    background: radial-gradient(circle at top, #d90429 0%, #6b0f1a 100%);
+    box-shadow: 0 0 45px rgba(0, 0, 0, 0.92), 0 0 35px rgba(255, 209, 102, 0.75);
+  }
   .winning-ball-zoom.show {
     opacity: 1;
-    transform: translate(-50%, -50%) scale(1.04);
+    transform: translate(-50%, -50%) scale(1.03);
+    pointer-events: auto;
   }
   .zoom-ball-circle {
     width: 72px;
@@ -326,7 +332,7 @@
     align-items: center;
     justify-content: center;
     box-shadow: 0 4px 15px rgba(0,0,0,0.5);
-    margin-bottom: 12px;
+    margin-bottom: 10px;
     border: 2px solid #fff;
   }
   .zoom-tag {
@@ -335,15 +341,21 @@
     text-transform: uppercase;
     letter-spacing: 0.7px;
     color: #ffd166;
-    margin-bottom: 8px;
+    margin-bottom: 6px;
     line-height: 1.3;
   }
   .zoom-title {
-    font-size: 21px;
+    font-size: 20px;
     font-weight: 800;
     color: #ffffff;
     line-height: 1.25;
     text-shadow: 0 2px 6px rgba(0,0,0,0.5);
+  }
+  #second-chance-btn {
+    margin-top: 16px;
+    padding: 13px 30px;
+    font-size: 16px;
+    display: none;
   }
 
   /* Экран 4: Финальная карточка */
@@ -517,10 +529,12 @@
         <canvas id="lototron-canvas" width="600" height="600"></canvas>
       </div>
 
+      <!-- Всплывающий шар (1-й раз дурацкий приз + кнопка "Ещё один шанс", 2-й раз настоящий приз) -->
       <div id="winning-ball-zoom" class="winning-ball-zoom">
         <div class="zoom-ball-circle" id="zoom-ball-num">№ 77</div>
-        <div class="zoom-tag">✨ Загрузка волшебства прошла успешно! ✨</div>
+        <div class="zoom-tag" id="zoom-tag-text">Выпал шар:</div>
         <div class="zoom-title" id="zoom-prize-text"></div>
+        <button id="second-chance-btn" class="primary-btn" onclick="triggerSecondChance()">Ещё один шанс 🍀</button>
       </div>
     </div>
   </div>
@@ -544,7 +558,8 @@
 
     <button class="test-reset-btn" onclick="resetForTest()">🔄 Пройти ещё раз (тест)</button>
   </div>
-
+<!-- КОНЕЦ ЧАСТИ 1 -->
+<!-- НАЧАЛО ЧАСТИ 2 -->
 <script>
   const fakePrizeNames = [
     "Розжиг для мангала 🔥",
@@ -558,14 +573,14 @@
   ];
 
   const realPrizeNames = [
-    "Настольная игра для вечеринок 🎲",
+    "Настольная игра 🎲",
     "Настоящие деньги 💵",
-    "Бутылочка Moët 🥂",
+    "Книга 📚",
     "Сертификат на WB 🛍️",
-    "Бутылочка Виски 🥃",
+    "Бутылочка Алкоголя 🥃",
     "Проектор звездное небо ✨",
-    "Секретный подарок 🎁",
-    "Твой депозит в караоке компенсирует Дед Мороз 🎤"
+    "Загадочный Сюрприз 🎁",
+    "Депозит в караоке компенсирует Дед Мороз 🎤"
   ];
 
   const defaultWishes = [
@@ -584,7 +599,7 @@
     bgScene.innerHTML = "";
     cardIllus.innerHTML = "";
 
-    // 1. НАСТЯ -> Стражи Галактики (Звёздный Лорд, Ракета и Грут)
+    // 1. НАСТЯ -> Стражи Галактики
     if (/(наст|анастас)/.test(clean)) {
       body.classList.add("theme-nastya");
       bgScene.innerHTML = `
@@ -749,7 +764,8 @@
 
     return defaultWishes[getMathRandomInt(defaultWishes.length)];
   }
-
+<!-- КОНЕЦ ЧАСТИ 2 -->
+<!-- НАЧАЛО ЧАСТИ 3 -->
   let participantName = "";
   let generatedBallNumbers = [];
   let userInteractionSeed = Date.now();
@@ -861,52 +877,84 @@
     setTimeout(() => {
       const zoomBox = document.getElementById("winning-ball-zoom");
       const magicText = document.getElementById("magic-loading-text");
-      zoomBox.classList.remove("show");
+      const secondChanceBtn = document.getElementById("second-chance-btn");
+
+      zoomBox.classList.remove("show", "real-win");
+      secondChanceBtn.style.display = "none";
       magicText.textContent = "✨ Загрузка волшебства... ✨";
       magicText.classList.remove("done");
 
       showScreen("screen-3");
       startLototronPhysics();
 
-      const winningPrizeIndex = getMathRandomInt(realPrizeNames.length);
-      const wonPrize = realPrizeNames[winningPrizeIndex];
-      const luckyBallNum = generatedBallNumbers[getMathRandomInt(generatedBallNumbers.length)];
-      const randomUniqueCode = 1000 + getMathRandomInt(9000);
-      const participantTicket = `#2027-${randomUniqueCode}`;
+      const fakeIdx = getMathRandomInt(fakePrizeNames.length);
+      const fakePrize = fakePrizeNames[fakeIdx];
+      const fakeBallNum = generatedBallNumbers[fakeIdx];
 
       setTimeout(() => {
-        document.getElementById("zoom-ball-num").textContent = `№ ${luckyBallNum}`;
-        document.getElementById("zoom-prize-text").textContent = wonPrize;
+        document.getElementById("zoom-ball-num").textContent = `№ ${fakeBallNum}`;
+        document.getElementById("zoom-tag-text").textContent = "🎱 Выпал шар:";
+        document.getElementById("zoom-prize-text").textContent = fakePrize;
+        secondChanceBtn.style.display = "inline-block";
+
         zoomBox.classList.add("show");
-        magicText.textContent = "🎉 Поздравляем! 🎉";
+        magicText.textContent = "Ой, кажется, это не совсем то... 😅";
         magicText.classList.add("done");
-        launchConfetti();
-      }, 4500);
-
-      setTimeout(() => {
-        stopLototronPhysics();
-        document.getElementById("ticket-number").textContent = `Номер участницы: ${participantTicket}`;
-        
-        const labelEl = document.getElementById("result-label");
-        labelEl.innerHTML = "";
-        const strongName = document.createElement("strong");
-        strongName.textContent = participantName;
-        labelEl.appendChild(strongName);
-        labelEl.appendChild(document.createTextNode(", твой подарок:"));
-
-        document.getElementById("result-text").textContent = wonPrize;
-        
-        const personalWish = applyPersonalizedTheme(participantName);
-        document.getElementById("result-wish").textContent = personalWish;
-
-        showScreen("screen-4");
-        launchConfetti();
-      }, 7500);
+      }, 3600);
 
     }, 650);
   }
 
-  // --- ФИЗИКА ВРАЩЕНИЯ ШАРОВ В ЛОТОТРОНЕ ---
+  function triggerSecondChance() {
+    const zoomBox = document.getElementById("winning-ball-zoom");
+    const magicText = document.getElementById("magic-loading-text");
+    const secondChanceBtn = document.getElementById("second-chance-btn");
+
+    zoomBox.classList.remove("show");
+    secondChanceBtn.style.display = "none";
+    magicText.textContent = "✨ Загрузка волшебства... ✨";
+    magicText.classList.remove("done");
+
+    const winningPrizeIndex = getMathRandomInt(realPrizeNames.length);
+    const wonPrize = realPrizeNames[winningPrizeIndex];
+    const luckyBallNum = generatedBallNumbers[getMathRandomInt(generatedBallNumbers.length)];
+    const randomUniqueCode = 1000 + getMathRandomInt(9000);
+    const participantTicket = `#2027-${randomUniqueCode}`;
+
+    setTimeout(() => {
+      zoomBox.classList.add("real-win");
+      document.getElementById("zoom-ball-num").textContent = `№ ${luckyBallNum}`;
+      document.getElementById("zoom-tag-text").textContent = "✨ Загрузка волшебства прошла успешно! ✨";
+      document.getElementById("zoom-prize-text").textContent = wonPrize;
+
+      zoomBox.classList.add("show");
+      magicText.textContent = "🎉 Поздравляем! 🎉";
+      magicText.classList.add("done");
+      launchConfetti();
+    }, 3800);
+
+    setTimeout(() => {
+      stopLototronPhysics();
+      document.getElementById("ticket-number").textContent = `Номер участницы: ${participantTicket}`;
+      
+      const labelEl = document.getElementById("result-label");
+      labelEl.innerHTML = "";
+      const strongName = document.createElement("strong");
+      strongName.textContent = participantName;
+      labelEl.appendChild(strongName);
+      labelEl.appendChild(document.createTextNode(", твой подарок:"));
+
+      document.getElementById("result-text").textContent = wonPrize;
+      
+      const personalWish = applyPersonalizedTheme(participantName);
+      document.getElementById("result-wish").textContent = personalWish;
+
+      showScreen("screen-4");
+      launchConfetti();
+    }, 6800);
+  }
+<!-- КОНЕЦ ЧАСТИ 3 -->
+<!-- НАЧАЛО ЧАСТИ 4 -->
   function startLototronPhysics() {
     const canvas = document.getElementById("lototron-canvas");
     const ctx = canvas.getContext("2d");
@@ -1028,7 +1076,6 @@
     showScreen("screen-1");
   }
 
-  // --- ПАДАЮЩИЙ СНЕГ ---
   const snowCanvas = document.getElementById("snow-canvas");
   const sCtx = snowCanvas.getContext("2d");
   let snowflakes = [];
@@ -1071,7 +1118,6 @@
     requestAnimationFrame(animateSnow);
   }
 
-  // --- САЛЮТ / КОНФЕТТИ ---
   const confettiCanvas = document.getElementById("confetti-canvas");
   const cCtx = confettiCanvas.getContext("2d");
   let confettiPieces = [];
@@ -1134,3 +1180,4 @@
 
 </body>
 </html>
+<!-- КОНЕЦ ЧАСТИ 4 -->
