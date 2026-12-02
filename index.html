@@ -53,7 +53,7 @@
     text-shadow: 0 2px 10px rgba(255, 209, 102, 0.4);
   }
   p.subtitle {
-    margin: 0 0 18px;
+    margin: 0 0 16px;
     font-size: 14px;
     color: #d8f3dc;
     opacity: 0.9;
@@ -63,7 +63,7 @@
   .input-group {
     width: 100%;
     max-width: 315px;
-    margin-bottom: 18px;
+    margin-bottom: 16px;
   }
   input#userName {
     width: 100%;
@@ -79,7 +79,7 @@
     transition: border-color 0.2s, background 0.2s;
   }
   input#userName::placeholder {
-    color: rgba(255, 255, 255, 0.6);
+    color: rgba(255, 255, 255, 0.65);
   }
   input#userName:focus {
     background: rgba(255, 255, 255, 0.2);
@@ -92,8 +92,8 @@
   /* Контейнер рулетки */
   .wheel-wrapper {
     position: relative;
-    width: 315px;
-    height: 315px;
+    width: 320px;
+    height: 320px;
     margin: 5px auto;
     border-radius: 50%;
     padding: 9px;
@@ -152,9 +152,9 @@
   }
 
   button {
-    margin-top: 22px;
-    padding: 15px 38px;
-    font-size: 17px;
+    margin-top: 20px;
+    padding: 15px 42px;
+    font-size: 18px;
     font-weight: 700;
     letter-spacing: 0.5px;
     color: #fff;
@@ -177,21 +177,21 @@
   }
 
   #error-msg {
-    margin-top: 10px;
+    margin-top: 8px;
     font-size: 13px;
     color: #ffd166;
     min-height: 18px;
   }
 
   #result-box {
-    margin-top: 14px;
+    margin-top: 10px;
     padding: 16px 18px;
     border-radius: 16px;
     background: rgba(255, 255, 255, 0.12);
     backdrop-filter: blur(8px);
-    border: 1px solid rgba(255, 209, 102, 0.45);
+    border: 1px solid rgba(255, 209, 102, 0.5);
     width: 100%;
-    max-width: 320px;
+    max-width: 330px;
     display: none;
     flex-direction: column;
     justify-content: center;
@@ -205,22 +205,25 @@
     to { opacity: 1; transform: translateY(0); }
   }
   .result-label {
-    font-size: 12px;
+    font-size: 13px;
     color: #ffd166;
     text-transform: uppercase;
-    letter-spacing: 1px;
-    margin-bottom: 5px;
-  }
-  .result-prize {
-    font-size: 20px;
-    font-weight: bold;
-    color: #ffffff;
+    letter-spacing: 0.8px;
     margin-bottom: 6px;
   }
-  .result-hint {
-    font-size: 12px;
+  .result-prize {
+    font-size: 19px;
+    font-weight: bold;
+    color: #ffffff;
+    line-height: 1.3;
+    margin-bottom: 10px;
+  }
+  .result-wish {
+    font-size: 13px;
     color: #d8f3dc;
-    opacity: 0.85;
+    line-height: 1.4;
+    padding-top: 8px;
+    border-top: 1px solid rgba(255, 209, 102, 0.25);
   }
 </style>
 </head>
@@ -231,30 +234,32 @@
 
   <div class="content">
     <h1>✨ С Новым 2027 Годом! ✨</h1>
-    <p class="subtitle">Введи имя и испытай удачу — попытка только одна!</p>
+    <p class="subtitle">Введи имя и узнай, что приготовил Дед Мороз</p>
     
     <div class="input-group">
-      <input type="text" id="userName" placeholder="Введи своё имя и фамилию" autocomplete="off">
+      <input type="text" id="userName" placeholder="Введи своё имя" autocomplete="off">
     </div>
 
     <div class="wheel-wrapper">
       <div class="pointer"></div>
       <div class="center-pin">🎄</div>
-      <canvas id="wheel" width="600" height="600"></canvas>
+      <canvas id="wheel" width="640" height="640"></canvas>
     </div>
 
-    <button id="spinBtn" onclick="spin()">Крутить рулетку</button>
+    <button id="spinBtn" onclick="spin()">Мой подарок</button>
     <div id="error-msg"></div>
 
     <div id="result-box">
-      <div class="result-label" id="result-label">Новогодний приз:</div>
+      <div class="result-label" id="result-label">Твой подарок:</div>
       <div class="result-prize" id="result-text"></div>
-      <div class="result-hint">Сделай скриншот этого экрана, чтобы забрать подарок 📸</div>
+      <div class="result-wish">
+        С наступающим Новым годом! 🥂✨ Пусть 2027-й принесёт море радости, ярких встреч, удачи и исполнения самых заветных желаний!
+      </div>
     </div>
   </div>
 
 <script>
-  // 7 ПРИЗОВ В НОВОГОДНЕЙ ГАММЕ
+  // 8 ПРИЗОВ В НОВОГОДНЕЙ ГАММЕ
   const prizes = [
     { fullName: "Настольная игра для вечеринок", lines: ["Настольная игра", "для вечеринок"], color: "#9e2a2b" },
     { fullName: "Настоящие деньги", lines: ["Настоящие", "деньги 💵"], color: "#1b4332" },
@@ -262,10 +267,10 @@
     { fullName: "Сертификат на WB", lines: ["Сертификат", "на WB 🛍️"], color: "#2d6a4f" },
     { fullName: "Бутылочка Виски", lines: ["Бутылочка", "Виски 🥃"], color: "#7f1d1d" },
     { fullName: "Проектор звездное небо", lines: ["Проектор", "звездное небо"], color: "#14532d" },
-    { fullName: "Секретный подарок", lines: ["Секретный", "подарок 🎁"], color: "#b45309" }
+    { fullName: "Секретный подарок", lines: ["Секретный", "подарок 🎁"], color: "#b45309" },
+    { fullName: "Твой депозит в караоке компенсирует Дед Мороз", lines: ["Депозит в караоке", "компенсирует", "Дед Мороз 🎤"], color: "#581c87" }
   ];
 
-  const STORAGE_KEY = "ny2027_roulette_result_v1";
   const wheelCanvas = document.getElementById("wheel");
   const ctx = wheelCanvas.getContext("2d");
   const spinBtn = document.getElementById("spinBtn");
@@ -281,8 +286,8 @@
 
   // Отрисовка колеса
   function drawWheel() {
-    const center = 300;
-    const radius = 300;
+    const center = 320;
+    const radius = 320;
 
     for (let i = 0; i < numPrizes; i++) {
       const angle = i * arc;
@@ -302,41 +307,28 @@
       ctx.rotate(angle + arc / 2);
       ctx.textAlign = "center";
       ctx.fillStyle = "#ffffff";
-      ctx.font = "bold 20px -apple-system, BlinkMacSystemFont, sans-serif";
-      ctx.shadowColor = "rgba(0, 0, 0, 0.7)";
+      ctx.shadowColor = "rgba(0, 0, 0, 0.75)";
       ctx.shadowBlur = 4;
 
       const lines = prizes[i].lines;
-      const textDistance = 182;
-      ctx.fillText(lines[0], textDistance, -5);
-      ctx.fillText(lines[1], textDistance, 20);
+      const textDistance = 198;
+
+      if (lines.length === 3) {
+        ctx.font = "bold 17px -apple-system, BlinkMacSystemFont, sans-serif";
+        ctx.fillText(lines[0], textDistance, -16);
+        ctx.fillText(lines[1], textDistance, 5);
+        ctx.fillText(lines[2], textDistance, 26);
+      } else {
+        ctx.font = "bold 19px -apple-system, BlinkMacSystemFont, sans-serif";
+        ctx.fillText(lines[0], textDistance, -6);
+        ctx.fillText(lines[1], textDistance, 18);
+      }
       ctx.restore();
     }
   }
 
-  // Проверка сохранённой попытки при загрузке страницы
-  function checkPreviousSpin() {
-    const savedData = localStorage.getItem(STORAGE_KEY);
-    if (savedData) {
-      try {
-        const parsed = JSON.parse(savedData);
-        nameInput.value = parsed.name || "";
-        nameInput.disabled = true;
-        spinBtn.disabled = true;
-        spinBtn.textContent = "Попытка использована";
-        resultLabel.textContent = `${parsed.name}, твой приз:`;
-        resultText.textContent = parsed.prize;
-        resultBox.classList.add("visible");
-      } catch (e) {
-        localStorage.removeItem(STORAGE_KEY);
-      }
-    }
-  }
-
-  // Вращение
+  // Вращение (многоразовый режим для тестирования)
   function spin() {
-    if (localStorage.getItem(STORAGE_KEY)) return;
-
     const name = nameInput.value.trim();
     if (name.length < 2) {
       errorMsg.textContent = "Пожалуйста, введите ваше имя!";
@@ -347,28 +339,32 @@
     errorMsg.textContent = "";
     spinBtn.disabled = true;
     nameInput.disabled = true;
-    spinBtn.textContent = "Удачи...";
+    spinBtn.textContent = "Крутим...";
+    resultBox.classList.remove("visible");
 
     // Выбираем случайный приз
     const winningIndex = Math.floor(Math.random() * numPrizes);
     const wonPrize = prizes[winningIndex].fullName;
 
-    // Вычисляем точный угол остановки (указатель сверху на 270 градусах)
+    // Вычисляем точный угол остановки с учётом текущего положения колеса
     const sectorAngle = 360 / numPrizes;
     const offsetInSector = sectorAngle * (0.2 + Math.random() * 0.6);
     const targetSectorStart = winningIndex * sectorAngle;
     const targetAngle = (360 - (targetSectorStart + offsetInSector) + 270) % 360;
 
-    const extraSpins = 360 * 7; // 7 полных оборотов
-    currentRotation = extraSpins + targetAngle;
+    const currentMod = currentRotation % 360;
+    const diff = (targetAngle - currentMod + 360) % 360;
+    currentRotation += 360 * 7 + diff; // 7 полных оборотов вперёд + доворот до нужного сектора
+
     wheelCanvas.style.transform = `rotate(${currentRotation}deg)`;
 
     setTimeout(() => {
-      // Сохраняем имя и приз в память устройства
-      localStorage.setItem(STORAGE_KEY, JSON.stringify({ name: name, prize: wonPrize }));
+      // Возвращаем активность кнопке и полю имени для следующих тестов
+      spinBtn.disabled = false;
+      nameInput.disabled = false;
+      spinBtn.textContent = "Мой подарок";
 
-      spinBtn.textContent = "Попытка использована";
-      resultLabel.textContent = `${name}, твой новогодний приз:`;
+      resultLabel.textContent = `${name}, твой подарок:`;
       resultText.textContent = wonPrize;
       resultBox.classList.add("visible");
       launchConfetti();
@@ -470,7 +466,6 @@
   initSnow();
   animateSnow();
   drawWheel();
-  checkPreviousSpin();
 </script>
 
 </body>
