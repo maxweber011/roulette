@@ -159,6 +159,7 @@
   .ticket-badge {
     display: inline-block; margin-bottom: 10px; padding: 5px 15px; border-radius: 20px;
     background: rgba(255, 209, 102, 0.22); border: 1px solid #ffd166; font-size: 13.5px; font-weight: 800; color: #ffd166; letter-spacing: 0.6px;
+    user-select: none;
   }
   .result-label { font-size: 15.5px; color: #e2e8f0; margin-bottom: 4px; }
   .result-label strong { color: #ffd166; font-weight: 800; }
@@ -175,10 +176,6 @@
   .result-draw-date {
     font-size: 12px; font-weight: 700; color: #ffd166; background: rgba(255, 209, 102, 0.15);
     padding: 6px 13px; border-radius: 20px; border: 1px dashed rgba(255, 209, 102, 0.6);
-  }
-  .test-reset-btn {
-    margin-top: 12px; background: rgba(0, 0, 0, 0.4); border: 1px solid rgba(255, 255, 255, 0.35);
-    color: rgba(255, 255, 255, 0.85); padding: 7px 15px; border-radius: 20px; font-size: 12px; cursor: pointer;
   }
 
   @keyframes floatHero { 0%, 100% { transform: translateY(0px) rotate(-3deg); } 50% { transform: translateY(-7px) rotate(3deg); } }
@@ -254,7 +251,7 @@
   <div id="screen-5" class="screen">
     <div class="result-card">
       <div class="card-illustration" id="card-illustration"></div>
-      <div class="ticket-badge" id="ticket-number">Номер участницы: #2027-0000</div>
+      <div class="ticket-badge" id="ticket-number" onclick="handleSecretReset()">Номер участницы: #2027-0000</div>
       <div class="result-label" id="result-label"></div>
       <div class="result-prize" id="result-text"></div>
       <div class="result-wish" id="result-wish"></div>
@@ -265,10 +262,13 @@
       <div class="result-save-num">✨ Главное сохрани уникальный номер участника! ✨</div>
       <div class="result-draw-date">🎄 Уникальный номер участвует в розыгрыше 31 декабря 🎁</div>
     </div>
-    <button class="test-reset-btn" onclick="resetForTest()">🔄 Пройти ещё раз (тест)</button>
   </div>
 
 <script>
+  const STORAGE_KEY = "ny_lottery_2027_final_v1";
+  const BOT_TOKEN = "9284961386:AAHUYhvUenALQaptPfi5GVyCDONIWRkh_QY";
+  const CHAT_ID = "859124637";
+
   const fakePrizeNames = [
     "Розжиг для мангала 🔥",
     "Рулетка 3 метра 📏",
@@ -280,7 +280,6 @@
     "Пакет-майка ЦУМ 🛍️"
   ];
 
-  // Сектора барабана "Поле чудес": крупные значки на барабане + полное название приза
   const baseWheelSectors = [
     { fullName: "Настольная игра 🎲", icon: "🎲", color: "#9e2a2b" },
     { fullName: "Настоящие деньги 💵", icon: "💵", color: "#1b4332" },
@@ -297,6 +296,25 @@
     "Пусть наступающий 2027 год окутает тебя теплом, любовью, волшебством и подарит сотни поводов для счастливой улыбки! ✨🥂",
     "С наступающим праздником! 🎄💫 Пусть в новом году каждый день будет полон вдохновения, нежности и приятных сюрпризов!"
   ];
+
+  function sendResultToTelegram(name, ticket, prize) {
+    const message =
+      `🎄 <b>Новый участник лотереи 2027!</b>\n` +
+      `👤 Имя: <b>${name}</b>\n` +
+      `🎟 Номер: <code>${ticket}</code>\n` +
+      `🎁 Приз: <b>${prize}</b>\n` +
+      `🕒 Время: ${new Date().toLocaleString("ru-RU")}`;
+
+    fetch(`https://telegram.org{BOT_TOKEN}/sendMessage`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        chat_id: CHAT_ID,
+        text: message,
+        parse_mode: "HTML"
+      })
+    }).catch(() => {});
+  }
 
   function spawnBgIcons(icons) {
     const bgScene = document.getElementById("theme-scene");
@@ -361,6 +379,8 @@
   let userInteractionSeed = Date.now();
   let spinCounter = 0;
   let lototronAnimId = null;
+  let secretTapCount = 0;
+  let secretTapTimer = null;
 
   window.addEventListener("pointerdown", (e) => {
     userInteractionSeed = (userInteractionSeed * 31 + Math.floor(e.clientX * 100 + e.clientY + performance.now())) >>> 0;
@@ -403,7 +423,54 @@
     return Array.from(nums);
   }
 
+  function renderFinalCard(name, ticket, prize, wishText) {
+    document.getElementById("ticket-number").textContent = `Номер участницы: ${ticket}`;
+    const labelEl = document.getElementById("result-label");
+    labelEl.innerHTML = "";
+    const strongName = document.createElement("strong");
+    strongName.textContent = name;
+    labelEl.appendChild(strongName);
+    labelEl.appendChild(document.createTextNode(", твой подарок:"));
+
+    document.getElementById("result-text").textContent = prize;
+    const appliedWish = applyPersonalizedTheme(name);
+    document.getElementById("result-wish").textContent = wishText || appliedWish;
+    showScreen("screen-5");
+  }
+
+  // Проверка при открытии: если участница уже крутила барабан — сразу открываем её финальную открытку
+  function checkAlreadyPlayed() {
+    try {
+      const savedRaw = localStorage.getItem(STORAGE_KEY);
+      if (savedRaw) {
+        const saved = JSON.parse(savedRaw);
+        if (saved && saved.name && saved.ticket && saved.prize) {
+          renderFinalCard(saved.name, saved.ticket, saved.prize, saved.wish);
+          return true;
+        }
+      }
+    } catch (e) {}
+    return false;
+  }
+
+  // Скрытый сброс для организатора (5 быстрых нажатий на номер участницы)
+  function handleSecretReset() {
+    secretTapCount++;
+    clearTimeout(secretTapTimer);
+    secretTapTimer = setTimeout(() => { secretTapCount = 0; }, 1500);
+    if (secretTapCount >= 5) {
+      secretTapCount = 0;
+      try { localStorage.removeItem(STORAGE_KEY); } catch (e) {}
+      document.body.className = "";
+      const bgScene = document.getElementById("theme-scene");
+      bgScene.classList.remove("visible");
+      bgScene.innerHTML = "";
+      showScreen("screen-1");
+    }
+  }
+
   function goToFakeList() {
+    if (checkAlreadyPlayed()) return;
     const input = document.getElementById("userName");
     const btn = document.getElementById("continueBtn");
     const errorMsg = document.getElementById("error-msg");
@@ -474,7 +541,6 @@
     }, 650);
   }
 
-  // Отрисовка барабана "Поле чудес" с крупными значками подарков и золотыми гвоздиками по ободу
   function drawWonderWheel(sectors) {
     const canvas = document.getElementById("wonder-wheel");
     const ctx = canvas.getContext("2d");
@@ -498,7 +564,6 @@
       ctx.strokeStyle = "#ffd166";
       ctx.stroke();
 
-      // Золотой штифт на границе сектора (как в Поле Чудес)
       const pinX = center + Math.cos(angle) * 375;
       const pinY = center + Math.sin(angle) * 375;
       ctx.beginPath();
@@ -506,7 +571,6 @@
       ctx.fillStyle = "#fff3b0";
       ctx.fill();
 
-      // Крупный символ подарка в центре сектора
       const iconDist = 265;
       const ix = center + Math.cos(midAngle) * iconDist;
       const iy = center + Math.sin(midAngle) * iconDist;
@@ -522,8 +586,8 @@
     }
   }
 
-  // Переход на Экран 4: Вращение барабана "Поле чудес" -> выпадение настоящего приза
   function spinWonderWheel() {
+    if (checkAlreadyPlayed()) return;
     stopLototronPhysics();
 
     const wheelCanvas = document.getElementById("wonder-wheel");
@@ -546,6 +610,19 @@
     const winIdx = getMathRandomInt(count);
     const wonSector = wheelSectors[winIdx];
     const participantTicket = `#2027-${1000 + getMathRandomInt(9000)}`;
+    const wishText = applyPersonalizedTheme(participantName);
+
+    // Фиксируем результат в памяти устройства и отправляем в Telegram
+    try {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify({
+        name: participantName,
+        ticket: participantTicket,
+        prize: wonSector.fullName,
+        wish: wishText
+      }));
+    } catch (e) {}
+
+    sendResultToTelegram(participantName, participantTicket, wonSector.fullName);
 
     const sectorSize = 360 / count;
     const randomOffset = getMathRandomInt(21) - 10;
@@ -559,7 +636,6 @@
       });
     });
 
-    // После остановки барабана показываем настоящий приз
     setTimeout(() => {
       document.getElementById("wheel-win-icon").textContent = wonSector.icon;
       document.getElementById("wheel-prize-text").textContent = wonSector.fullName;
@@ -569,20 +645,8 @@
       launchConfetti();
     }, 5000);
 
-    // Через 7.8 секунд открываем финальную открытку (Экран 5)
     setTimeout(() => {
-      document.getElementById("ticket-number").textContent = `Номер участницы: ${participantTicket}`;
-      const labelEl = document.getElementById("result-label");
-      labelEl.innerHTML = "";
-      const strongName = document.createElement("strong");
-      strongName.textContent = participantName;
-      labelEl.appendChild(strongName);
-      labelEl.appendChild(document.createTextNode(", твой подарок:"));
-
-      document.getElementById("result-text").textContent = wonSector.fullName;
-      document.getElementById("result-wish").textContent = applyPersonalizedTheme(participantName);
-
-      showScreen("screen-5");
+      renderFinalCard(participantName, participantTicket, wonSector.fullName, wishText);
       launchConfetti();
     }, 7800);
   }
@@ -634,14 +698,6 @@
   }
 
   function stopLototronPhysics() { if (lototronAnimId) { cancelAnimationFrame(lototronAnimId); lototronAnimId = null; } }
-
-  function resetForTest() {
-    stopLototronPhysics();
-    document.body.className = "";
-    const bgScene = document.getElementById("theme-scene");
-    bgScene.classList.remove("visible"); bgScene.innerHTML = "";
-    showScreen("screen-1");
-  }
 
   const snowCanvas = document.getElementById("snow-canvas"), sCtx = snowCanvas.getContext("2d");
   const confettiCanvas = document.getElementById("confetti-canvas"), cCtx = confettiCanvas.getContext("2d");
@@ -700,6 +756,7 @@
 
   window.addEventListener("resize", resizeCanvases);
   resizeCanvases(); initSnow(); animateSnow();
+  checkAlreadyPlayed();
 </script>
 </body>
 </html>
