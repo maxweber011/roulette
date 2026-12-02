@@ -1,407 +1,454 @@
-<!DOCTYPE html>
 <html lang="ru">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
-<title>🎄 Новогодний Лототрон 2027</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>С наступающим Новым 2027 годом! 🎄</title>
 <style>
-*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  body {
+    margin: 0; padding: 15px;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    background: radial-gradient(circle at top, #1b4332 0%, #081c15 65%, #040d0a 100%);
+    color: #fff; display: flex; flex-direction: column; align-items: center; justify-content: center;
+    min-height: 100vh; overflow-x: hidden; text-align: center; position: relative; transition: background 0.8s ease;
+  }
+  body.theme-nastya { background: radial-gradient(circle at 50% 20%, #240046 0%, #10002b 55%, #030014 100%); }
+  body.theme-dasha { background: linear-gradient(180deg, #3c1642 0%, #7b2cbf 35%, #e07a5f 70%, #1d3557 100%); }
+  body.theme-anya { background: linear-gradient(180deg, #0f4c5c 0%, #1b6ca8 40%, #e36414 75%, #2b190e 100%); }
+  body.theme-yulya { background: radial-gradient(circle at top, #7f1d1d 0%, #450a0a 55%, #1c0505 100%); }
+  body.theme-ira { background: linear-gradient(135deg, #0f172a 0%, #1e293b 50%, #090d16 100%); }
+  body.theme-default { background: radial-gradient(circle at top, #590d22 0%, #2b0610 65%, #120206 100%); }
 
-body {
-  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
-  background: linear-gradient(135deg, #1a1a2e 0%, #16213e 40%, #0f3460 100%);
-  min-height: 100dvh;
-  color: #fff;
-  overflow-x: hidden;
-  position: relative;
-}
+  #theme-scene { position: fixed; inset: 0; z-index: 2; pointer-events: none; overflow: hidden; opacity: 0; transition: opacity 0.8s ease; }
+  #theme-scene.visible { opacity: 1; }
+  #snow-canvas, #confetti-canvas { position: fixed; top: 0; left: 0; width: 100%; height: 100%; pointer-events: none; }
+  #snow-canvas { z-index: 3; }
+  #confetti-canvas { z-index: 40; }
 
-/* === Theme overrides === */
-body.theme-nastya { background: linear-gradient(135deg, #0f0c29, #302b63, #24243e); }
-body.theme-dasha { background: linear-gradient(135deg, #1a0a2e, #5b2c6f, #1b4332); }
-body.theme-anya { background: linear-gradient(135deg, #1a2a6c, #b21f1f, #fdbb2d); }
-body.theme-yulya { background: linear-gradient(135deg, #2c3e50, #fd746c, #314e56); }
-body.theme-ira { background: linear-gradient(135deg, #0f2027, #203a43, #2c5364); }
-body.theme-default { background: linear-gradient(135deg, #1a1a2e 0%, #16213e 40%, #0f3460 100%); }
+  .screen {
+    position: relative; z-index: 10; display: none; flex-direction: column; align-items: center; justify-content: center;
+    width: 100%; max-width: 420px; animation: screenFadeIn 0.45s ease forwards;
+  }
+  .screen.active { display: flex; }
+  @keyframes screenFadeIn { from { opacity: 0; transform: translateY(14px) scale(0.98); } to { opacity: 1; transform: translateY(0) scale(1); } }
 
-/* === Screens === */
-.screen {
-  display: none;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  min-height: 100dvh;
-  padding: 20px;
-  text-align: center;
-}
-.screen.active { display: flex; }
+  h1 { margin: 0 0 12px; font-size: 27px; line-height: 1.25; color: #ffd166; text-shadow: 0 2px 14px rgba(255, 209, 102, 0.45); }
+  h2 { margin: 0 0 6px; font-size: 22px; line-height: 1.25; color: #ffd166; text-shadow: 0 2px 10px rgba(255, 209, 102, 0.4); }
+  p.subtitle { margin: 0 0 16px; font-size: 14px; line-height: 1.4; color: #d8f3dc; opacity: 0.95; max-width: 340px; }
 
-/* === Floating bg icons === */
-#theme-scene { position: fixed; inset: 0; pointer-events: none; z-index: 0; overflow: hidden; }
-.bg-floater { position: absolute; bottom: -60px; opacity: 0; animation: floatUp 8s ease-in infinite; }
-#theme-scene.visible .bg-floater { opacity: 0.5; }
-@keyframes floatUp {
-  0% { transform: translateY(0) rotate(0deg); opacity: 0; }
-  10% { opacity: 0.5; }
-  90% { opacity: 0.5; }
-  100% { transform: translateY(-110vh) rotate(360deg); opacity: 0; }
-}
+  .countdown {
+    display: inline-block; margin-bottom: 14px; padding: 6px 14px; border-radius: 20px;
+    background: rgba(255, 209, 102, 0.14); border: 1px dashed rgba(255, 209, 102, 0.6);
+    font-size: 12.5px; font-weight: 700; color: #ffd166; letter-spacing: 0.3px;
+  }
 
-/* === Card container === */
-.card {
-  background: rgba(255,255,255,0.08);
-  backdrop-filter: blur(12px);
-  -webkit-backdrop-filter: blur(12px);
-  border: 1px solid rgba(255,255,255,0.15);
-  border-radius: 20px;
-  padding: 28px 22px;
-  max-width: 400px;
-  width: 100%;
-  position: relative;
-  z-index: 1;
-}
+  .welcome-card {
+    width: 100%; padding: 28px 22px; border-radius: 22px; background: rgba(255, 255, 255, 0.08);
+    backdrop-filter: blur(10px); border: 1px solid rgba(255, 209, 102, 0.4); box-shadow: 0 10px 30px rgba(0, 0, 0, 0.4);
+    display: flex; flex-direction: column; align-items: center;
+  }
+  .input-group { width: 100%; margin-bottom: 18px; }
+  input#userName {
+    width: 100%; padding: 15px 16px; font-size: 16px; border-radius: 14px; border: 2px solid #ffd166;
+    background: rgba(255, 255, 255, 0.12); color: #fff; text-align: center; outline: none; transition: background 0.2s;
+  }
+  input#userName::placeholder { color: rgba(255, 255, 255, 0.65); }
+  input#userName:focus { background: rgba(255, 255, 255, 0.2); }
 
-/* === Header icons === */
-.hero-float { display: inline-block; animation: heroBob 3s ease-in-out infinite; font-size: 28px; margin: 0 4px; }
-.hero-float:nth-child(2) { animation-delay: -1s; }
-.hero-float:nth-child(3) { animation-delay: -2s; }
-@keyframes heroBob { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-8px); } }
+  button.primary-btn {
+    padding: 15px 38px; font-size: 17px; font-weight: 700; letter-spacing: 0.5px; color: #fff;
+    background: linear-gradient(180deg, #ef233c 0%, #b5172c 100%); border: 2px solid #ffd166; border-radius: 50px;
+    cursor: pointer; box-shadow: 0 6px 20px rgba(217, 4, 41, 0.5); transition: transform 0.15s, opacity 0.2s;
+  }
+  button.primary-btn:active:not(:disabled) { transform: scale(0.96); }
+  button.primary-btn:disabled { opacity: 0.5; cursor: not-allowed; }
 
-/* === Typography === */
-h1 { font-size: 1.4rem; margin-bottom: 12px; line-height: 1.3; }
-h2 { font-size: 1.2rem; margin-bottom: 10px; }
-p { font-size: 0.95rem; line-height: 1.5; margin-bottom: 12px; color: rgba(255,255,255,0.85); }
+  button.secondary-btn {
+    padding: 13px 30px; font-size: 15.5px; font-weight: 700; letter-spacing: 0.4px; color: #ffd166;
+    background: rgba(255, 209, 102, 0.12); border: 2px solid #ffd166; border-radius: 50px;
+    cursor: pointer; transition: transform 0.15s, background 0.2s;
+  }
+  button.secondary-btn:active:not(:disabled) { transform: scale(0.96); background: rgba(255, 209, 102, 0.22); }
+  button.secondary-btn:disabled { opacity: 0.45; cursor: not-allowed; }
 
-.countdown { font-size: 0.85rem; color: rgba(255,255,255,0.6); margin-bottom: 16px; }
+  button.secondary-btn.wheel-spin-again {
+    background: linear-gradient(180deg, #ef233c 0%, #b5172c 100%);
+    color: #fff;
+    border-color: #fff3b0;
+    box-shadow: 0 6px 20px rgba(217, 4, 41, 0.4);
+    font-size: 17px;
+    font-weight: 800;
+    letter-spacing: 0.5px;
+  }
 
-/* === Input & Buttons === */
-input[type="text"] {
-  width: 100%;
-  padding: 14px 16px;
-  border: 2px solid rgba(255,255,255,0.2);
-  border-radius: 12px;
-  background: rgba(255,255,255,0.08);
-  color: #fff;
-  font-size: 1rem;
-  outline: none;
-  transition: border-color 0.3s;
-  margin-bottom: 12px;
-}
-input[type="text"]::placeholder { color: rgba(255,255,255,0.4); }
-input[type="text"]:focus { border-color: #ffd166; }
+  #error-msg { margin-top: 10px; font-size: 13px; color: #ffd166; min-height: 18px; }
 
-.btn {
-  display: inline-block;
-  width: 100%;
-  padding: 14px 20px;
-  border: none;
-  border-radius: 12px;
-  font-size: 1rem;
-  font-weight: 600;
-  cursor: pointer;
-  transition: transform 0.15s, box-shadow 0.2s, opacity 0.2s;
-  text-decoration: none;
-  color: #fff;
-}
-.btn:hover:not(:disabled) { transform: translateY(-1px); box-shadow: 0 6px 20px rgba(0,0,0,0.3); }
-.btn:active:not(:disabled) { transform: scale(0.97); }
-.btn:disabled { opacity: 0.5; cursor: not-allowed; }
+  .mode-choice { width: 100%; display: flex; flex-direction: column; gap: 14px; }
+  .mode-card {
+    display: flex; flex-direction: column; align-items: flex-start; gap: 4px;
+    padding: 18px 18px; border-radius: 18px; cursor: pointer; text-align: left;
+    background: rgba(255, 255, 255, 0.08); border: 2px solid rgba(255, 209, 102, 0.4);
+    transition: transform 0.15s, background 0.2s, border-color 0.2s;
+  }
+  .mode-card:active { transform: scale(0.97); background: rgba(255, 209, 102, 0.14); border-color: #ffd166; }
+  .mode-card .mode-title { font-size: 18px; font-weight: 800; color: #fff; }
+  .mode-card .mode-desc { font-size: 13px; color: #d8f3dc; opacity: 0.9; line-height: 1.35; }
 
-.btn-primary { background: linear-gradient(135deg, #e94560, #c9184a); }
-.btn-gold { background: linear-gradient(135deg, #f4a261, #e76f51); }
-.btn-green { background: linear-gradient(135deg, #2a9d8f, #1b4332); }
-.btn-purple { background: linear-gradient(135deg, #7b2cbf, #5a189a); }
-.btn-outline { background: transparent; border: 2px solid rgba(255,255,255,0.3); }
+  .prize-list { width: 100%; display: flex; flex-direction: column; gap: 8px; margin-bottom: 20px; }
+  .prize-row {
+    display: flex; align-items: center; justify-content: space-between; padding: 10px 14px; border-radius: 14px;
+    background: rgba(255, 255, 255, 0.09); border: 1px solid rgba(255, 209, 102, 0.35); backdrop-filter: blur(6px);
+    opacity: 0; transform: translateX(-25px); transition: all 0.4s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  .prize-row.visible { opacity: 1; transform: translateX(0); }
+  .prize-row.morph-to-ball {
+    transform: scale(0.15) translateY(80px); opacity: 0; border-radius: 50px; background: #ffd166;
+    transition: all 0.55s cubic-bezier(0.55, 0.055, 0.675, 0.19);
+  }
+  .prize-name { font-size: 15px; font-weight: 600; color: #ffffff; text-align: left; padding-right: 8px; }
+  .ball-badge {
+    min-width: 46px; height: 32px; padding: 0 10px; border-radius: 16px;
+    background: radial-gradient(circle at 30% 30%, #ffd166, #b5830d); color: #1b1b1b;
+    font-size: 14px; font-weight: 800; display: flex; align-items: center; justify-content: center;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.4); flex-shrink: 0;
+  }
 
-.btn-group { display: flex; gap: 10px; margin-top: 10px; }
-.btn-group .btn { flex: 1; }
+  .boxes-grid { width: 100%; display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin-bottom: 16px; }
+  .gift-box {
+    position: relative; aspect-ratio: 1 / 1.12; border-radius: 16px; cursor: pointer;
+    background: linear-gradient(180deg, #ef233c 0%, #9d0f24 100%);
+    border: 2px solid #ffd166; display: flex; flex-direction: column; align-items: center; justify-content: center;
+    box-shadow: 0 6px 18px rgba(0, 0, 0, 0.5); transition: transform 0.18s, box-shadow 0.2s;
+    user-select: none;
+  }
+  /* Вертикальная лента */
+  .gift-box::before {
+    content: ''; position: absolute; top: 0; bottom: 0; left: 50%; width: 8px;
+    transform: translateX(-50%); background: linear-gradient(180deg, #ffd166, #e09f3e);
+    opacity: 0.9;
+  }
+  /* Горизонтальная лента */
+  .gift-box::after {
+    content: ''; position: absolute; left: 0; right: 0; top: 50%; height: 8px;
+    transform: translateY(-50%); background: linear-gradient(90deg, #ffd166, #e09f3e);
+    opacity: 0.9;
+  }
+  /* Бант сверху по центру */
+  .bow-knot {
+    position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%);
+    width: 0; height: 0; z-index: 5; pointer-events: none;
+  }
+  .bow-knot::before, .bow-knot::after {
+    content: ''; position: absolute;
+    width: 18px; height: 12px; border-radius: 50% 50% 0 50%;
+    background: #ffd166; border: 1px solid #b5830d;
+  }
+  .bow-knot::before { top: -6px; left: -18px; transform: rotate(-25deg); }
+  .bow-knot::after  { top: -6px; left: 0px;   transform: rotate(25deg) scaleX(-1); }
+  .gift-box .box-emoji { font-size: 34px; filter: drop-shadow(0 2px 4px rgba(0,0,0,0.5)); }
+  .gift-box .box-num { font-size: 12px; font-weight: 800; color: #fff; margin-top: 6px; letter-spacing: 0.5px; }
+  .gift-box:active { transform: scale(0.95); }
+  .gift-box.opened { pointer-events: none; opacity: 0.35; transform: scale(0.9); }
+  .gift-box.opened .bow-knot { opacity: 0.15; }
+  .gift-box.chosen {
+    pointer-events: none; transform: scale(1.04);
+    box-shadow: 0 0 0 3px #ffd166, 0 0 30px rgba(255, 209, 102, 0.8);
+    animation: chosenPulse 0.9s ease-in-out infinite alternate;
+  }
+  @keyframes chosenPulse { from { box-shadow: 0 0 0 3px #ffd166, 0 0 20px rgba(255,209,102,0.6); } to { box-shadow: 0 0 0 4px #fff3b0, 0 0 40px rgba(255,209,102,0.95); } }
 
-.error-msg { color: #ef233c; font-size: 0.85rem; margin-top: 8px; min-height: 1.2em; }
+  .magic-loading-text {
+    font-size: 21px; font-weight: 800; color: #ffd166; text-shadow: 0 0 15px rgba(255, 209, 102, 0.75);
+    margin: 6px 0 14px; letter-spacing: 0.4px; animation: magicBlink 0.85s infinite alternate ease-in-out;
+  }
+  .magic-loading-text.done { animation: none; opacity: 1; transform: scale(1); }
+  @keyframes magicBlink { 0% { opacity: 0.25; transform: scale(0.97); } 100% { opacity: 1; transform: scale(1.03); } }
 
-/* === Mode choice === */
-.mode-card {
-  background: rgba(255,255,255,0.06);
-  border: 1px solid rgba(255,255,255,0.1);
-  border-radius: 16px;
-  padding: 20px;
-  margin: 10px 0;
-  cursor: pointer;
-  transition: transform 0.2s, border-color 0.2s;
-}
-.mode-card:hover { transform: translateY(-2px); border-color: #ffd166; }
-.mode-card .icon { font-size: 2.5rem; margin-bottom: 8px; }
-.mode-card .label { font-size: 0.95rem; font-weight: 600; }
+  .lototron-container {
+    position: relative; width: min(88vw, 350px); height: min(88vw, 350px); margin: 4px auto 12px;
+    display: flex; align-items: center; justify-content: center;
+  }
+  .lototron-globe {
+    position: relative; width: 100%; height: 100%; border-radius: 50%; border: 6px solid #ffd166;
+    background: radial-gradient(circle at 30% 25%, rgba(255, 255, 255, 0.22) 0%, rgba(255, 255, 255, 0.05) 55%, rgba(0, 0, 0, 0.45) 100%);
+    box-shadow: 0 0 40px rgba(255, 209, 102, 0.35), inset 0 0 30px rgba(255, 255, 255, 0.2); overflow: hidden;
+  }
+  .lototron-globe::after {
+    content: ''; position: absolute; top: 12px; left: 18%; width: 35%; height: 18%; border-radius: 50%;
+    background: linear-gradient(180deg, rgba(255,255,255,0.45), rgba(255,255,255,0)); transform: rotate(-25deg); pointer-events: none;
+  }
+  canvas#lototron-canvas { width: 100%; height: 100%; display: block; }
 
-/* === Prize list (balls) === */
-.prize-list-container { max-height: 260px; overflow-y: auto; margin: 14px 0; }
-.prize-row {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  padding: 10px 14px;
-  margin-bottom: 6px;
-  background: rgba(255,255,255,0.06);
-  border-radius: 10px;
-  opacity: 0;
-  transform: translateX(-20px);
-  transition: opacity 0.4s, transform 0.4s;
-}
-.prize-row.visible { opacity: 1; transform: translateX(0); }
-.prize-row.morph-to-ball {
-  border-radius: 50%;
-  padding: 10px;
-  width: fit-content;
-  background: radial-gradient(circle, #ffd166, #e76f51);
-  animation: morphPulse 1s ease-in-out;
-}
-@keyframes morphPulse {
-  0% { transform: scale(1); }
-  50% { transform: scale(1.15); }
-  100% { transform: scale(1); }
-}
-.prize-name { font-size: 0.85rem; text-align: left; flex: 1; }
-.ball-badge {
-  background: linear-gradient(135deg, #e94560, #c9184a);
-  color: #fff;
-  padding: 4px 12px;
-  border-radius: 20px;
-  font-size: 0.85rem;
-  font-weight: 600;
-  white-space: nowrap;
-}
+  .wheel-wrapper {
+    position: relative; width: min(90vw, 365px); height: min(90vw, 365px); margin: 6px auto 10px;
+    border-radius: 50%; padding: 10px; background: linear-gradient(145deg, #ffd166, #b5830d);
+    box-shadow: 0 0 38px rgba(255, 209, 102, 0.4), inset 0 0 12px rgba(0,0,0,0.5);
+  }
+  .pointer {
+    position: absolute; top: -18px; left: 50%; transform: translateX(-50%); width: 0; height: 0;
+    border-left: 17px solid transparent; border-right: 17px solid transparent; border-top: 36px solid #d90429;
+    filter: drop-shadow(0 3px 6px rgba(0,0,0,0.65)); z-index: 15;
+  }
+  .pointer::after {
+    content: ''; position: absolute; top: -38px; left: -5px; width: 10px; height: 10px; background: #ffd166; border-radius: 50%;
+  }
+  .center-pin {
+    position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); width: 48px; height: 48px;
+    background: radial-gradient(circle, #fff3b0, #e09f3e); border: 3px solid #9e2a2b; border-radius: 50%;
+    z-index: 10; box-shadow: 0 2px 10px rgba(0,0,0,0.55); display: flex; align-items: center; justify-content: center; font-size: 22px;
+  }
+  canvas#wonder-wheel { width: 100%; height: 100%; border-radius: 50%; display: block; }
 
-/* === Winning ball zoom === */
-.winning-ball-zoom {
-  width: 160px; height: 160px;
-  border-radius: 50%;
-  background: radial-gradient(circle at 35% 35%, #ffd166, #e76f51, #9e2a2b);
-  display: flex; flex-direction: column; align-items: center; justify-content: center;
-  margin: 20px auto;
-  opacity: 0; transform: scale(0.3);
-  transition: all 0.6s cubic-bezier(0.175, 0.885, 0.32, 1.275);
-}
-.winning-ball-zoom.show { opacity: 1; transform: scale(1); }
-.winning-ball-zoom .num { font-size: 2rem; font-weight: 900; color: #fff; }
-.winning-ball-zoom .prize-label { font-size: 0.8rem; color: rgba(255,255,255,0.8); margin-top: 4px; max-width: 130px; }
-.magic-loading-text { font-size: 0.9rem; color: rgba(255,255,255,0.5); margin: 10px 0; min-height: 1.5em; }
-.magic-loading-text.done { color: #ffd166; font-weight: 600; }
+  .winning-ball-zoom {
+    position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%) scale(0.1); width: 96%;
+    padding: 22px 16px; border-radius: 26px; background: radial-gradient(circle at top, #2b2d42 0%, #141622 100%);
+    border: 3px solid #ffd166; box-shadow: 0 0 45px rgba(0, 0, 0, 0.92), 0 0 25px rgba(255, 209, 102, 0.5);
+    z-index: 25; opacity: 0; pointer-events: none;
+    transition: transform 0.6s cubic-bezier(0.175, 0.885, 0.32, 1.275), opacity 0.35s ease;
+    display: flex; flex-direction: column; align-items: center;
+  }
+  .winning-ball-zoom.real-win {
+    background: radial-gradient(circle at top, #d90429 0%, #6b0f1a 100%);
+    box-shadow: 0 0 45px rgba(0, 0, 0, 0.92), 0 0 35px rgba(255, 209, 102, 0.75);
+  }
+  .winning-ball-zoom.show { opacity: 1; transform: translate(-50%, -50%) scale(1.03); pointer-events: auto; }
+  .zoom-ball-circle {
+    width: 72px; height: 72px; border-radius: 50%;
+    background: radial-gradient(circle at 30% 30%, #fff3b0, #ffd166 55%, #b5830d 100%);
+    color: #1b1b1b; font-size: 22px; font-weight: 900; display: flex; align-items: center; justify-content: center;
+    box-shadow: 0 4px 15px rgba(0,0,0,0.5); margin-bottom: 10px; border: 2px solid #fff;
+  }
+  .zoom-tag { font-size: 13px; font-weight: 800; text-transform: uppercase; letter-spacing: 0.7px; color: #ffd166; margin-bottom: 6px; line-height: 1.3; }
+  .zoom-title { font-size: 20px; font-weight: 800; color: #ffffff; line-height: 1.25; text-shadow: 0 2px 6px rgba(0,0,0,0.5); }
+  .zoom-actions { display: flex; flex-direction: column; gap: 10px; width: 100%; margin-top: 16px; }
+  .zoom-actions button { width: 100%; }
+  #go-wheel-btn { padding: 13px 20px; font-size: 16px; }
 
-/* === Boxes === */
-.boxes-grid {
-  display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  gap: 12px;
-  margin: 20px 0;
-}
-.gift-box {
-  aspect-ratio: 1;
-  border-radius: 16px;
-  background: rgba(255,255,255,0.08);
-  border: 2px solid rgba(255,255,255,0.15);
-  display: flex; flex-direction: column; align-items: center; justify-content: center;
-  cursor: pointer;
-  transition: transform 0.2s, border-color 0.3s, background 0.3s;
-}
-.gift-box:hover { transform: scale(1.05); border-color: #ffd166; }
-.gift-box.chosen { border-color: #ffd166; background: rgba(255, 209, 102, 0.15); transform: scale(1.08); }
-.gift-box.opened { border-color: rgba(255,255,255,0.1); background: rgba(255,255,255,0.03); opacity: 0.4; }
-.box-emoji { font-size: 2rem; }
-.box-num { font-size: 0.75rem; color: rgba(255,255,255,0.5); margin-top: 6px; }
+  .attempts-pill {
+    display: inline-flex; align-items: center; gap: 8px; margin: 0 0 6px; padding: 6px 16px; border-radius: 20px;
+    background: rgba(255, 209, 102, 0.16); border: 1px solid rgba(255, 209, 102, 0.6);
+    font-size: 13.5px; font-weight: 800; color: #ffd166;
+  }
+  .attempts-dots { display: inline-flex; gap: 5px; }
+  .attempts-dots span { width: 10px; height: 10px; border-radius: 50%; background: #ffd166; box-shadow: 0 0 8px rgba(255,209,102,0.8); }
+  .attempts-dots span.used { background: rgba(255, 209, 102, 0.25); box-shadow: none; }
 
-/* === Wheel === */
-#lototron-canvas, #wonder-wheel {
-  width: 100%;
-  max-width: 340px;
-  aspect-ratio: 1;
-  border-radius: 50%;
-  margin: 14px auto;
-  display: block;
-}
+  .result-card {
+    width: 100%; padding: 20px 16px; border-radius: 22px; background: rgba(15, 18, 25, 0.62);
+    backdrop-filter: blur(12px); border: 1.5px solid rgba(255, 209, 102, 0.65); box-shadow: 0 12px 35px rgba(0, 0, 0, 0.55);
+    display: flex; flex-direction: column; align-items: center; text-align: center;
+  }
+  .card-illustration { width: 100%; margin-bottom: 10px; display: flex; justify-content: center; align-items: center; gap: 14px; font-size: 36px; }
+  .hero-float { display: inline-block; animation: floatHero 2.6s infinite ease-in-out; }
+  .hero-float:nth-child(2) { animation-delay: 0.4s; }
+  .hero-float:nth-child(3) { animation-delay: 0.8s; }
+  @keyframes floatHero { 0%, 100% { transform: translateY(0px) rotate(-3deg); } 50% { transform: translateY(-7px) rotate(3deg); } }
 
-.attempts-bar {
-  display: flex; align-items: center; gap: 8px; margin: 12px 0;
-}
-#attempts-dots { display: flex; gap: 6px; }
-#attempts-dots span {
-  width: 14px; height: 14px; border-radius: 50%;
-  background: rgba(255,255,255,0.2); border: 1px solid rgba(255,255,255,0.3);
-  transition: background 0.3s;
-}
-#attempts-dots span.used { background: #e94560; border-color: #e94560; }
-#attempts-pill { font-size: 0.8rem; color: rgba(255,255,255,0.6); }
-#attempts-pill span:first-child::after { content: ''; }
+  .ticket-badge {
+    display: inline-block; margin-bottom: 10px; padding: 5px 15px; border-radius: 20px;
+    background: rgba(255, 209, 102, 0.22); border: 1px solid #ffd166; font-size: 13.5px; font-weight: 800; color: #ffd166; letter-spacing: 0.6px;
+    user-select: none;
+  }
+  .participant-counter {
+    display: inline-block; margin-bottom: 10px; padding: 5px 14px; border-radius: 20px;
+    background: rgba(6, 214, 160, 0.14); border: 1px solid rgba(6, 214, 160, 0.55);
+    font-size: 12.5px; font-weight: 700; color: #7cf2cf;
+  }
+  .result-label { font-size: 15.5px; color: #e2e8f0; margin-bottom: 4px; }
+  .result-label strong { color: #ffd166; font-weight: 800; }
+  .result-prize { font-size: 20.5px; font-weight: 800; color: #ffffff; line-height: 1.25; margin-bottom: 12px; text-shadow: 0 2px 8px rgba(0,0,0,0.5); }
+  .result-wish {
+    font-size: 13px; color: #f8fafc; background: rgba(255, 255, 255, 0.08); border: 1px solid rgba(255, 255, 255, 0.16);
+    border-radius: 14px; padding: 11px 12px; line-height: 1.42; margin-bottom: 12px; width: 100%;
+  }
 
-/* === Result card === */
-.result-prize-icon { font-size: 3rem; margin: 10px 0; }
-.result-text {
-  font-size: 1.3rem;
-  font-weight: 700;
-  color: #ffd166;
-  margin: 10px 0;
-}
-.result-wish {
-  font-size: 0.9rem;
-  color: rgba(255,255,255,0.75);
-  font-style: italic;
-  line-height: 1.5;
-  margin: 14px 0;
-}
-.ticket-label { font-size: 0.85rem; color: rgba(255,255,255,0.5); margin-bottom: 4px; }
-.participant-counter { font-size: 0.85rem; color: #ffd166; margin-bottom: 14px; }
+  .result-screenshot {
+    width: 100%; font-size: 12.5px; font-weight: 600; color: #ffd166; background: rgba(217, 4, 41, 0.35);
+    border: 1px solid rgba(255, 209, 102, 0.4); padding: 9px 8px; border-radius: 12px; margin: 10px 0 9px; line-height: 1.38; text-align: center;
+  }
+  .result-save-num { font-size: 13px; font-weight: 700; color: #ffffff; margin-bottom: 7px; line-height: 1.3; }
+  .result-draw-date {
+    font-size: 12px; font-weight: 700; color: #ffd166; background: rgba(255, 209, 102, 0.15);
+    padding: 6px 13px; border-radius: 20px; border: 1px dashed rgba(255, 209, 102, 0.6);
+  }
 
-/* === Share buttons === */
-.share-buttons { display: flex; gap: 10px; flex-wrap: wrap; justify-content: center; margin-top: 16px; }
-.share-btn {
-  padding: 10px 18px; border-radius: 10px; border: none; font-size: 0.9rem; font-weight: 600;
-  cursor: pointer; color: #fff; transition: transform 0.15s;
-}
-.share-btn:hover { transform: scale(1.05); }
-.share-btn.whatsapp { background: #25d366; }
-.share-btn.telegram { background: #0088cc; }
-.share-btn.copy { background: rgba(255,255,255,0.15); }
+  @keyframes floatBgItem {
+    0% { transform: translateY(105vh) scale(0.75); opacity: 0; }
+    20% { opacity: 0.75; }
+    80% { opacity: 0.75; }
+    100% { transform: translateY(-10vh) scale(1.1); opacity: 0; }
+  }
+  .bg-floater { position: absolute; bottom: -40px; animation: floatBgItem linear infinite; filter: drop-shadow(0 0 8px rgba(255, 255, 255, 0.35)); }
 
-/* === Mute button === */
-#mute-btn {
-  position: fixed; top: 12px; right: 12px; z-index: 100;
-  width: 40px; height: 40px; border-radius: 50%;
-  background: rgba(0,0,0,0.4); border: 1px solid rgba(255,255,255,0.15);
-  font-size: 1.2rem; cursor: pointer; color: #fff;
-  display: flex; align-items: center; justify-content: center;
-  transition: background 0.2s;
-}
-#mute-btn:hover { background: rgba(0,0,0,0.6); }
+  #mute-btn {
+    position: fixed; top: 12px; right: 12px; z-index: 60;
+    width: 44px; height: 44px; border-radius: 50%; border: 1.5px solid rgba(255, 209, 102, 0.6);
+    background: rgba(0, 0, 0, 0.35); color: #ffd166; font-size: 20px; cursor: pointer;
+    display: flex; align-items: center; justify-content: center; backdrop-filter: blur(6px);
+  }
+  #mute-btn:active { transform: scale(0.92); }
 
-/* === Canvases (snow & confetti) === */
-#snow-canvas, #confetti-canvas {
-  position: fixed; top: 0; left: 0; width: 100%; height: 100%;
-  pointer-events: none; z-index: 50;
-}
-
-/* === Responsive === */
-@media (max-width: 360px) {
-  .card { padding: 20px 16px; }
-  h1 { font-size: 1.2rem; }
-  .boxes-grid { gap: 8px; }
-}
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after { animation-duration: 0.001ms !important; animation-iteration-count: 1 !important; transition-duration: 0.001ms !important; }
+    #snow-canvas, #confetti-canvas { display: none !important; }
+    .bg-floater { display: none !important; }
+  }
 </style>
 </head>
 <body>
 
-<!-- Background scene -->
-<div id="theme-scene"></div>
+  <div id="theme-scene"></div>
+  <canvas id="snow-canvas"></canvas>
+  <canvas id="confetti-canvas"></canvas>
+  <button id="mute-btn" title="Звук" aria-label="Переключить звук">🔊</button>
 
-<!-- Snow canvas -->
-<canvas id="snow-canvas"></canvas>
-<canvas id="confetti-canvas"></canvas>
-
-<!-- Mute button -->
-<button id="mute-btn" aria-label="Выключить звук">🔊</button>
-
-<!-- Screen 1: Name input -->
-<div class="screen active" id="screen-1">
-  <div class="card">
-    <div id="card-illustration"></div>
-    <h1>🎄 Новогодний Лототрон 2027</h1>
-    <p class="countdown" id="countdown-1"></p>
-    <input type="text" id="userName" placeholder="Введи своё имя ✨" autocomplete="off" autocapitalize="words">
-    <div class="error-msg" id="error-msg"></div>
-    <button class="btn btn-primary" id="continueBtn" onclick="goToModeChoice()">Поехали! 🎉</button>
-    <!-- Secret reset: 5 taps on title in mode screen -->
-  </div>
-</div>
-
-<!-- Screen mode: choice -->
-<div class="screen" id="screen-mode">
-  <div class="card">
-    <h2 id="mode-title"></h2>
-    <p>Как будем выбирать приз?</p>
-    <div class="mode-card" onclick="chooseMode('ball')">
-      <div class="icon">🎱</div>
-      <div class="label">Лототрон — судьба решит</div>
-    </div>
-    <div class="mode-card" onclick="chooseMode('box')">
-      <div class="icon">🎁</div>
-      <div class="label">Выбрать коробку</div>
+  <!-- ЭКРАН 1 -->
+  <div id="screen-1" class="screen active">
+    <div class="welcome-card">
+      <h1>✨ С наступающим<br>Новым 2027 годом! ✨</h1>
+      <div class="countdown" id="countdown-1">До Нового года по Москве: …</div>
+      <p class="subtitle">Милая леди, введи своё имя — пусть новогоднее чудо выберет для тебя особенный сюрприз ✨</p>
+      <div class="input-group">
+        <input type="text" id="userName" placeholder="Введи своё имя" autocomplete="off" onkeydown="if(event.key==='Enter') window.goToModeChoice()">
+      </div>
+      <button id="continueBtn" class="primary-btn" onclick="window.goToModeChoice()">Продолжить</button>
+      <div id="error-msg"></div>
     </div>
   </div>
-</div>
 
-<!-- Screen 2: Ball list -->
-<div class="screen" id="screen-2">
-  <div class="card">
-    <h2>🎱 Твои призы</h2>
-    <p class="countdown" id="countdown-2"></p>
-    <div class="prize-list-container" id="fake-prize-list"></div>
-    <button class="btn btn-gold" id="luckBtn" disabled onclick="transformToLototron()">Испытать удачу 🍀</button>
-  </div>
-</div>
-
-<!-- Screen 3: Ball zoom / Lototron -->
-<div class="screen" id="screen-3">
-  <div class="card">
-    <canvas id="lototron-canvas" width="600" height="600"></canvas>
-    <div class="winning-ball-zoom" id="winning-ball-zoom">
-      <span class="num" id="zoom-ball-num">№ —</span>
-      <span class="prize-label" id="zoom-prize-text">...</span>
+  <!-- ЭКРАН ВЫБОРА -->
+  <div id="screen-mode" class="screen">
+    <h2 id="mode-title">Как будем выбирать приз?</h2>
+    <p class="subtitle">Выбери, что тебе ближе — довериться шару или самой открыть коробку 🎁</p>
+    <div class="mode-choice">
+      <div class="mode-card" role="button" tabindex="0" onclick="window.chooseMode('ball')">
+        <div class="mode-title">🎱 Пусть выпадет шар</div>
+        <div class="mode-desc">Классический лототрон: шары кружатся, и удача выбирает за тебя.</div>
+      </div>
+      <div class="mode-card" role="button" tabindex="0" onclick="window.chooseMode('box')">
+        <div class="mode-title">🎁 Хочу выбирать коробку</div>
+        <div class="mode-desc">Три подарочные коробки — открой ту, к которой тянется рука.</div>
+      </div>
     </div>
-    <p class="magic-loading-text" id="magic-loading-text"></p>
-    <button class="btn btn-purple" onclick="goToWheelFromBall()">Дальше → барабан 🎡</button>
   </div>
-</div>
 
-<!-- Screen 4: Wheel -->
-<div class="screen" id="screen-4">
-  <div class="card">
-    <h2>🎡 Крути барабан!</h2>
-    <canvas id="wonder-wheel" width="800" height="800"></canvas>
-    <div class="attempts-bar">
-      <div id="attempts-dots"></div>
-      <span id="attempts-pill"><span></span></span>
-    </div>
-    <button class="btn btn-gold" id="spin-again-btn" style="display:none;" onclick="spinWonderWheel()"></button>
-    <div class="winning-ball-zoom" id="wheel-prize-zoom" style="margin-top:16px;">
-      <span class="num" style="font-size:2.5rem;">🎁</span>
-      <span class="prize-label" id="wheel-prize-text">...</span>
-    </div>
-    <p class="magic-loading-text" id="wheel-loading-text"></p>
-    <button class="btn btn-green" onclick="acceptPrize()" style="margin-top:14px;">Принимаю приз! 🥂</button>
+  <!-- ЭКРАН СПИСКА -->
+  <div id="screen-2" class="screen">
+    <h2 id="greeting-title">Призовой фонд 2027</h2>
+    <p class="subtitle">Каждому подарку присвоен свой счастливый номер шара 🎱</p>
+    <div class="prize-list" id="fake-prize-list"></div>
+    <button id="luckBtn" class="primary-btn" onclick="window.transformToLototron()" disabled>Испытать удачу</button>
   </div>
-</div>
 
-<!-- Screen boxes: boxes grid -->
-<div class="screen" id="screen-boxes">
-  <div class="card">
-    <h2>🎁 Выбери коробку!</h2>
+  <!-- ЭКРАН КОРОБОК -->
+  <div id="screen-boxes" class="screen">
+    <h2>Выбери свою коробку</h2>
+    <p class="subtitle">Интуиция подскажет верную 🎁</p>
     <div class="boxes-grid" id="boxes-grid"></div>
   </div>
-</div>
 
-<!-- Screen box result -->
-<div class="screen" id="screen-box-result">
-  <div class="card">
-    <span class="result-prize-icon" id="box-win-icon">🎁</span>
-    <h2>Твой приз!</h2>
-    <p class="result-text" id="box-prize-text"></p>
-    <button class="btn btn-green" onclick="acceptPrize()">Принимаю приз! 🥂</button>
-  </div>
-</div>
-
-<!-- Screen 5: Final result -->
-<div class="screen" id="screen-5">
-  <div class="card">
-    <span class="result-prize-icon">🎉</span>
-    <p class="ticket-label" id="ticket-number"></p>
-    <p class="participant-counter" id="participant-counter"></p>
-    <div id="result-label"></div>
-    <p class="result-text" id="result-text"></p>
-    <p class="result-wish" id="result-wish"></p>
-    <div class="share-buttons">
-      <button class="share-btn whatsapp" onclick="shareWhatsApp()">WhatsApp</button>
-      <button class="share-btn telegram" onclick="shareTelegram()">Telegram</button>
-      <button class="share-btn copy" id="copy-btn" onclick="copyResult()">📋 Копировать</button>
+  <!-- ЭКРАН ЛОТОТРОНА -->
+  <div id="screen-3" class="screen">
+    <div class="magic-loading-text" id="magic-loading-text">✨ Загрузка волшебства... ✨</div>
+    <div class="lototron-container">
+      <div class="lototron-globe">
+        <canvas id="lototron-canvas" width="600" height="600"></canvas>
+      </div>
+      <div id="winning-ball-zoom" class="winning-ball-zoom">
+        <div class="zoom-ball-circle" id="zoom-ball-num">№ 77</div>
+        <div class="zoom-tag">🎱 Выпал шар:</div>
+        <div class="zoom-title" id="zoom-prize-text"></div>
+        <div class="zoom-actions">
+          <button id="go-wheel-btn" class="primary-btn" onclick="window.goToWheelFromBall()">Хочу покрутить барабан</button>
+        </div>
+      </div>
     </div>
   </div>
-</div>
+
+  <!-- ЭКРАН РЕЗУЛЬТАТА КОРОБКИ -->
+  <div id="screen-box-result" class="screen">
+    <div class="magic-loading-text done" style="margin-bottom: 16px;">🎁 Коробка открыта!</div>
+    <div class="winning-ball-zoom show" style="position: relative; transform: none; top: auto; left: auto; width: 100%;">
+      <div class="zoom-ball-circle" id="box-win-icon">🎁</div>
+      <div class="zoom-tag">✨ Твой приз:</div>
+      <div class="zoom-title" id="box-prize-text"></div>
+      <div class="zoom-actions">
+        <button class="primary-btn" onclick="window.goToWheelFromBall()">Хочу покрутить барабан</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ЭКРАН БАРАБАНА -->
+  <div id="screen-4" class="screen">
+    <div class="attempts-pill" id="attempts-pill">
+      <span>Попыток осталось:</span>
+      <span class="attempts-dots" id="attempts-dots"><span></span><span></span></span>
+    </div>
+    <div class="magic-loading-text" id="wheel-loading-text">✨ Загрузка волшебства... ✨</div>
+    <div class="wheel-wrapper">
+      <div class="pointer"></div>
+      <div class="center-pin">🎄</div>
+      <canvas id="wonder-wheel" width="800" height="800"></canvas>
+
+      <div id="wheel-prize-zoom" class="winning-ball-zoom real-win">
+        <!-- После первого спина -->
+        <div id="wheel-first-prize-block">
+          <div class="zoom-ball-circle" id="wheel-win-icon">🎁</div>
+          <div class="zoom-tag">✨ Первый приз:</div>
+          <div class="zoom-title" id="wheel-prize-text"></div>
+        </div>
+        <!-- После второго спина -->
+        <div id="wheel-second-prize-block" style="display:none;">
+          <div style="display:flex;gap:12px;width:100%;margin-bottom:6px;">
+            <div style="flex:1;text-align:center;">
+              <div style="font-size:11px;font-weight:800;color:#ffd166;margin-bottom:4px;">Первый</div>
+              <div style="font-size:18px;margin-bottom:2px;" id="wheel-prize-1-icon">🎁</div>
+              <div style="font-size:13px;font-weight:800;color:#fff;" id="wheel-prize-1-text"></div>
+            </div>
+            <div style="flex:1;text-align:center;">
+              <div style="font-size:11px;font-weight:800;color:#ffd166;margin-bottom:4px;">Второй</div>
+              <div style="font-size:18px;margin-bottom:2px;" id="wheel-prize-2-icon">🎁</div>
+              <div style="font-size:13px;font-weight:800;color:#fff;" id="wheel-prize-2-text"></div>
+            </div>
+          </div>
+        </div>
+        <div class="zoom-actions">
+          <!-- Кнопки первого спина -->
+          <div id="wheel-1st-actions">
+            <button class="primary-btn" onclick="window.acceptFirstPrize()" style="margin-bottom:8px;">Забрать 🎁</button>
+            <button class="secondary-btn wheel-spin-again" onclick="window.spinWonderWheel()">🍀 Крутить ещё раз!</button>
+          </div>
+          <!-- Кнопки второго спина -->
+          <div id="wheel-2nd-actions" style="display:none;">
+            <button class="primary-btn" onclick="window.acceptFirstPrize()" style="margin-bottom:8px;">Оставить первый 🎁</button>
+            <button class="secondary-btn" onclick="window.acceptSecondPrize()">Взять второй 🍀</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ЭКРАН ФИНАЛА -->
+  <div id="screen-5" class="screen">
+    <div class="result-card">
+      <div class="card-illustration" id="card-illustration"></div>
+      <div class="ticket-badge" id="ticket-number" onclick="window.handleSecretReset()">Номер участницы: #2027-0000</div>
+      <div class="countdown" id="countdown-2">До Нового года по Москве: …</div>
+      <div class="result-label" id="result-label"></div>
+      <div id="prizes-block">
+        <div class="result-prize" id="result-text"></div>
+        <div class="result-prize" id="result-second-prize" style="display:none; font-size:17px;"></div>
+      </div>
+      <div class="result-wish" id="result-wish"></div>
+
+      <div class="result-screenshot">
+        📸 Сделай скриншот этого экрана и отправь тому,<br>
+        кто прислал эту лотерею!
+      </div>
+      <div class="result-save-num">✨ Главное сохрани уникальный номер участника! ✨</div>
+      <div class="result-draw-date">🎄 Уникальный номер участвует в розыгрыше 31 декабря 🎁</div>
+    </div>
+  </div>
 
 <script>
 (function () {
@@ -444,9 +491,9 @@ input[type="text"]:focus { border-color: #ffd166; }
     generatedBallNumbers: [],
     mode: null,
     attemptsLeft: 2,
-    currentPrize: null,
+    firstPrize: null,   // приз первого спина
+    currentPrize: null,  // приз текущего/последнего спина
     participantTicket: "",
-    participantNumber: 0,
     wishText: "",
     secretTapCount: 0,
     secretTapTimer: null,
@@ -454,7 +501,8 @@ input[type="text"]:focus { border-color: #ffd166; }
     spinCounter: 0,
     lototronAnimId: null,
     wheelSpinning: false,
-    wheelRotation: 0
+    wheelRotation: 0,
+    wheelSpinRepeats: 0  // счётчик автоспинов при совпадении
   };
 
   let storageAvailable = true;
@@ -561,23 +609,19 @@ input[type="text"]:focus { border-color: #ffd166; }
 
   function updateMuteButton() {
     const btn = $("mute-btn");
-    if (!btn) return;
     btn.textContent = muted ? "🔇" : "🔊";
     btn.setAttribute("aria-label", muted ? "Включить звук" : "Выключить звук");
   }
 
-  const muteBtnEl = $("mute-btn");
-  if (muteBtnEl) {
-    muteBtnEl.addEventListener("click", () => {
-      muted = !muted;
-      try { localStorage.setItem(MUTE_KEY, muted ? "1" : "0"); } catch (e) {}
-      updateMuteButton();
-      if (!muted) playDing();
-    });
-  }
+  document.getElementById("mute-btn").addEventListener("click", () => {
+    muted = !muted;
+    try { localStorage.setItem(MUTE_KEY, muted ? "1" : "0"); } catch (e) {}
+    updateMuteButton();
+    if (!muted) playDing();
+  });
   updateMuteButton();
 
-  /* === Countdown === */
+  /* === Обратный отсчёт === */
   function updateCountdowns() {
     const diff = NEW_YEAR_MSK - Date.now();
     let text;
@@ -597,14 +641,14 @@ input[type="text"]:focus { border-color: #ffd166; }
   updateCountdowns();
   setInterval(updateCountdowns, 60000);
 
-  /* === BG icons === */
+  /* === Фоновые иконки === */
   function spawnBgIcons(icons) {
     if (reducedMotion) return;
     const bgScene = $("theme-scene");
-    if (!bgScene) return;
     let html = "";
-    for (let i = 0; i < 16; i++) {
-      const left = Math.floor((i * 100) / 16 + (i % 3) * 2);
+    const count = 16;
+    for (let i = 0; i < count; i++) {
+      const left = Math.floor((i * 100) / count + (i % 3) * 2);
       const duration = 6 + (i % 5) * 1.4;
       const delay = (i % 6) * 0.8;
       const size = 20 + (i % 3) * 6;
@@ -614,7 +658,7 @@ input[type="text"]:focus { border-color: #ffd166; }
     bgScene.classList.add("visible");
   }
 
-  /* === Personalized theme === */
+  /* === Персонализация === */
   function applyPersonalizedTheme(rawName) {
     const clean = rawName.toLowerCase().replace(/ё/g, "е");
     const body = document.body;
@@ -666,12 +710,10 @@ input[type="text"]:focus { border-color: #ffd166; }
     return Array.from(nums);
   }
 
-  /* === Final card === */
-  function renderFinalCard(name, ticket, prize, wishText, participantNumber) {
+  /* === Финал === */
+  function renderFinalCard(name, ticket, prize, firstPrizeName) {
     const ticketEl = $("ticket-number");
     if (ticketEl) ticketEl.textContent = `Номер участницы: ${ticket}`;
-    const counterEl = $("participant-counter");
-    if (counterEl) counterEl.textContent = `Ты — ${participantNumber}-я участница 🎉`;
 
     const labelEl = $("result-label");
     if (labelEl) {
@@ -685,16 +727,19 @@ input[type="text"]:focus { border-color: #ffd166; }
     const resultTextEl = $("result-text");
     if (resultTextEl) resultTextEl.textContent = prize;
 
-    const appliedWish = wishText || applyPersonalizedTheme(name);
+    // Второй приз — не показываем, отображаем только один финальный приз
+    const secondPrizeEl = $("result-second-prize");
+    if (secondPrizeEl) secondPrizeEl.style.display = "none";
+
+    const appliedWish = state.wishText || applyPersonalizedTheme(name);
     const wishEl = $("result-wish");
     if (wishEl) wishEl.textContent = appliedWish;
-
     showScreen("screen-5");
     updateCountdowns();
     stopLototronPhysics();
   }
 
-  /* === Save / Load === */
+  /* === Сохранение / Загрузка === */
   function saveResult() {
     if (!storageAvailable) return;
     try {
@@ -702,8 +747,9 @@ input[type="text"]:focus { border-color: #ffd166; }
         name: state.participantName,
         ticket: state.participantTicket,
         prize: state.currentPrize.fullName,
+        prizeIcon: state.currentPrize.icon,
+        firstPrize: state.firstPrize ? { name: state.firstPrize.fullName, icon: state.firstPrize.icon } : null,
         wish: state.wishText,
-        participantNumber: state.participantNumber,
         wheelRotation: state.wheelRotation
       }));
     } catch (e) {}
@@ -716,47 +762,23 @@ input[type="text"]:focus { border-color: #ffd166; }
       if (!raw) return false;
       const saved = JSON.parse(raw);
       if (saved && saved.name && saved.ticket && saved.prize) {
-        state.participantName = saved.name;
-        state.participantTicket = saved.ticket;
-        state.currentPrize = { fullName: saved.prize, icon: "🎁" };
-        state.wishText = saved.wish || "";
-        state.participantNumber = saved.participantNumber || (100 + getRandomInt(900));
-        state.wheelRotation = saved.wheelRotation || 0;
-        renderFinalCard(saved.name, saved.ticket, saved.prize, saved.wish, state.participantNumber);
-        return true;
+        const nameMatches = saved.name.toLowerCase().replace(/ё/g, "е") === state.participantName.toLowerCase().replace(/ё/g, "е");
+        if (nameMatches) {
+          state.participantTicket = saved.ticket;
+          state.currentPrize = { fullName: saved.prize, icon: saved.prizeIcon || "🎁" };
+          state.firstPrize = saved.firstPrize ? { fullName: saved.firstPrize.name, icon: saved.firstPrize.icon } : null;
+          state.wishText = saved.wish || "";
+          state.wheelRotation = saved.wheelRotation || 0;
+          renderFinalCard(saved.name, saved.ticket, saved.prize, saved.firstPrize ? saved.firstPrize.name : null);
+          return true;
+        }
+        return false;
       }
     } catch (e) {}
     return false;
   }
 
-  /* === Secret reset (5 taps on mode-title) === */
-  window.handleSecretReset = function () {
-    state.secretTapCount++;
-    clearTimeout(state.secretTapTimer);
-    state.secretTapTimer = setTimeout(() => { state.secretTapCount = 0; }, 1500);
-    if (state.secretTapCount >= 5) {
-      state.secretTapCount = 0;
-      try { localStorage.removeItem(STORAGE_KEY); } catch (e) {}
-      document.body.className = "";
-      const bgScene = $("theme-scene");
-      if (bgScene) { bgScene.classList.remove("visible"); bgScene.innerHTML = ""; }
-      state.mode = null;
-      state.attemptsLeft = 2;
-      state.currentPrize = null;
-      state.participantTicket = "";
-      state.participantNumber = 0;
-      state.wishText = "";
-      state.wheelSpinning = false;
-      state.wheelRotation = 0;
-      state.lototronAnimId = null;
-      stopLototronPhysics();
-      boxesState = null;
-      const nameInput = $("userName");
-      if (nameInput) nameInput.value = "";
-      showScreen("screen-1");
-    }
-  };
-
+  /* Экран 1: когда пользователь ввёл имя и нажал «Продолжить» */
   window.goToModeChoice = function () {
     if (checkAlreadyPlayed()) return;
     const input = $("userName");
@@ -786,6 +808,11 @@ input[type="text"]:focus { border-color: #ffd166; }
     }, 500);
   };
 
+  /* === Экран выбора -> вход в игру === */
+  // Сбрасываем старый результат при переходе от выбора к игре
+  // Это позволяет нескольким подругам играть по одной ссылке без перезагрузки
+
+  /* === Выбор способа === */
   window.chooseMode = function (mode) {
     state.mode = mode;
     if (mode === "ball") {
@@ -797,11 +824,10 @@ input[type="text"]:focus { border-color: #ffd166; }
     }
   };
 
-  /* === Balls list === */
+  /* === Шары-список === */
   function renderAnimatedFakeList() {
     const listContainer = $("fake-prize-list");
     const luckBtn = $("luckBtn");
-    if (!listContainer || !luckBtn) return;
     listContainer.innerHTML = "";
     luckBtn.disabled = true;
     state.generatedBallNumbers = generateUniqueBallNumbers(fakePrizeNames.length);
@@ -818,6 +844,7 @@ input[type="text"]:focus { border-color: #ffd166; }
     });
   }
 
+  /* === Лототрон === */
   window.transformToLototron = function () {
     const luckBtn = $("luckBtn");
     if (luckBtn) luckBtn.disabled = true;
@@ -855,10 +882,8 @@ input[type="text"]:focus { border-color: #ffd166; }
     }, 650);
   };
 
-  /* === Lototron physics === */
   function startLototronPhysics() {
     const canvas = $("lototron-canvas");
-    if (!canvas) return;
     const ctx = canvas.getContext("2d");
     const center = 300, globeRadius = 285, ballRadius = 36;
     const ballColors = [
@@ -915,34 +940,37 @@ input[type="text"]:focus { border-color: #ffd166; }
     if (state.lototronAnimId) { cancelAnimationFrame(state.lototronAnimId); state.lototronAnimId = null; }
   }
 
+  /* === Переход к барабану === */
   window.goToWheelFromBall = function () {
     stopLototronPhysics();
     state.attemptsLeft = 2;
+    state.firstPrize = null;
     state.currentPrize = null;
     state.wheelSpinning = false;
     state.wheelRotation = 0;
+    state.wheelSpinRepeats = 0;
     updateAttemptsUI();
     showScreen("screen-4");
 
     const wheelCanvas = $("wonder-wheel");
-    if (wheelCanvas) {
-      wheelCanvas.style.transition = "none";
-      wheelCanvas.style.transform = "rotate(0deg)";
-    }
+    wheelCanvas.style.transition = "none";
+    wheelCanvas.style.transform = "rotate(0deg)";
     drawWonderWheel(shuffleArray(baseWheelSectors));
 
     const wheelZoom = $("wheel-prize-zoom");
-    if (wheelZoom) wheelZoom.classList.remove("show");
+    wheelZoom.classList.remove("show");
     const wheelLoadingText = $("wheel-loading-text");
-    if (wheelLoadingText) {
-      wheelLoadingText.textContent = "✨ Загрузка волшебства... ✨";
-      wheelLoadingText.classList.remove("done");
-    }
+    wheelLoadingText.textContent = "✨ Загрузка волшебства... ✨";
+    wheelLoadingText.classList.remove("done");
 
-    const spinAgainBtn = $("spin-again-btn");
-    if (spinAgainBtn) spinAgainBtn.style.display = "none";
+    $("wheel-2nd-actions").style.display = "none";
+    $("wheel-first-prize-block").style.display = "";
+    $("wheel-second-prize-block").style.display = "none";
+    $("wheel-1st-actions").style.display = "";
 
-    setTimeout(() => { window.spinWonderWheel(); }, 350);
+    setTimeout(() => {
+      window.spinWonderWheel();
+    }, 350);
   };
 
   function updateAttemptsUI() {
@@ -963,13 +991,13 @@ input[type="text"]:focus { border-color: #ffd166; }
     }
   }
 
-  /* === Boxes === */
+  /* === Коробки === */
   let boxesState = null;
 
   function renderBoxes() {
     boxesState = null;
+
     const grid = $("boxes-grid");
-    if (!grid) return;
     grid.innerHTML = "";
     const boxIcons = ["🎁", "🎀", "🛍️"];
     const shuffledPrizes = shuffleArray(fakePrizeNames).slice(0, 3);
@@ -979,7 +1007,7 @@ input[type="text"]:focus { border-color: #ffd166; }
       const box = document.createElement("div");
       box.className = "gift-box";
       box.dataset.index = i;
-      box.innerHTML = `<span class="box-emoji">${boxIcons[i]}</span><span class="box-num">Коробка ${i + 1}</span>`;
+      box.innerHTML = `<div class="bow-knot"></div><span class="box-emoji">${boxIcons[i]}</span><span class="box-num">Коробка ${i + 1}</span>`;
       box.addEventListener("click", () => openBox(i));
       grid.appendChild(box);
     }
@@ -997,20 +1025,21 @@ input[type="text"]:focus { border-color: #ffd166; }
     });
 
     const prize = boxesState.prizes[index];
+    const emojiMatch = prize.match(/([\u{1F600}-\u{1F64F}\u{1F300}-\u{1F5FF}\u{1F680}-\u{1F6FF}\u{1F900}-\u{1F9FF}\u{2600}-\u{26FF}\u{2700}-\u{27BF}\u{FE00}-\u{FE0F}\u{1F000}-\u{1F02F}\u{1F0A0}-\u{1F0FF}\u{200D}])/u);
+    const prizeEmoji = emojiMatch ? emojiMatch[1] : "🎁";
     setTimeout(() => {
       const prizeTextEl = $("box-prize-text");
       const winIconEl = $("box-win-icon");
       if (prizeTextEl) prizeTextEl.textContent = prize;
-      if (winIconEl) winIconEl.textContent = "🎁";
+      if (winIconEl) winIconEl.textContent = prizeEmoji;
       showScreen("screen-box-result");
       launchConfetti();
     }, 700);
   }
 
-  /* === Wonder Wheel === */
+  /* === Колесо === */
   function drawWonderWheel(sectors) {
     const canvas = $("wonder-wheel");
-    if (!canvas) return;
     const ctx = canvas.getContext("2d");
     const count = sectors.length;
     const arc = (2 * Math.PI) / count;
@@ -1065,14 +1094,11 @@ input[type="text"]:focus { border-color: #ffd166; }
     const wheelCanvas = $("wonder-wheel");
     const wheelZoom = $("wheel-prize-zoom");
     const wheelLoadingText = $("wheel-loading-text");
-    const spinAgainBtn = $("spin-again-btn");
 
-    if (wheelZoom) wheelZoom.classList.remove("show");
-    if (wheelLoadingText) {
-      wheelLoadingText.textContent = "✨ Загрузка волшебства... ✨";
-      wheelLoadingText.classList.remove("done");
-    }
-    if (spinAgainBtn) spinAgainBtn.style.display = "none";
+    wheelZoom.classList.remove("show");
+    wheelLoadingText.textContent = "✨ Загрузка волшебства... ✨";
+    wheelLoadingText.classList.remove("done");
+    $("wheel-2nd-actions").style.display = "none";
 
     const wheelSectors = shuffleArray(baseWheelSectors);
     drawWonderWheel(wheelSectors);
@@ -1085,6 +1111,7 @@ input[type="text"]:focus { border-color: #ffd166; }
     const randomOffset = getRandomInt(21) - 10;
     const stopAngle = (360 - (winIdx * sectorSize + sectorSize / 2) + randomOffset + 360) % 360;
 
+    // FIX: убрана дублирующая константа totalRotation, остаётся только рабочая формула
     const currentRotation = state.wheelRotation;
     const extraTurns = 360 * 7;
     const baseAngle = ((currentRotation % 360) + 360) % 360;
@@ -1092,37 +1119,58 @@ input[type="text"]:focus { border-color: #ffd166; }
     const totalRotation = currentRotation + extraTurns + delta;
     state.wheelRotation = totalRotation;
 
-    if (wheelCanvas) {
-      wheelCanvas.style.transition = "none";
-      wheelCanvas.style.transform = `rotate(${currentRotation}deg)`;
-      void wheelCanvas.offsetWidth;
-      requestAnimationFrame(() => {
-        wheelCanvas.style.transition = "transform 4.8s cubic-bezier(0.15, 0.85, 0.15, 1)";
-        wheelCanvas.style.transform = `rotate(${totalRotation}deg)`;
-      });
-    }
+    wheelCanvas.style.transition = "none";
+    wheelCanvas.style.transform = `rotate(${currentRotation}deg)`;
+    void wheelCanvas.offsetWidth;
+
+    requestAnimationFrame(() => {
+      wheelCanvas.style.transition = "transform 4.8s cubic-bezier(0.15, 0.85, 0.15, 1)";
+      wheelCanvas.style.transform = `rotate(${totalRotation}deg)`;
+    });
 
     setTimeout(() => {
-      const winIconEl = $("wheel-win-icon");
-      const prizeTextEl = $("wheel-prize-text");
-      if (winIconEl) winIconEl.textContent = wonSector.icon;
-      if (prizeTextEl) prizeTextEl.textContent = wonSector.fullName;
-      if (wheelZoom) wheelZoom.classList.add("show");
-      if (wheelLoadingText) {
-        wheelLoadingText.textContent = "🎉 Сектор Приз! 🎉";
-        wheelLoadingText.classList.add("done");
+      // Сохраняем приз первого спина
+      if (!state.firstPrize) {
+        state.firstPrize = { ...wonSector };
+      } else {
+        // Если второй спин совпал с первым — автоспин (до 3 попыток)
+        if (wonSector.fullName === state.firstPrize.fullName) {
+          state.wheelSpinRepeats++;
+          if (state.wheelSpinRepeats <= 3) {
+            state.wheelSpinning = false;
+            updateAttemptsUI();
+            setTimeout(() => spinWonderWheel(), 1500);
+            return;
+          }
+          // Лимит автоспинов — принимаем приз
+        }
+        state.currentPrize = { ...wonSector };
       }
 
-      state.currentPrize = wonSector;
+      wheelZoom.classList.add("show");
+      wheelLoadingText.textContent = "🎉 Сектор Приз! 🎉";
+      wheelLoadingText.classList.add("done");
 
-      if (spinAgainBtn) {
-        if (state.attemptsLeft > 0) {
-          spinAgainBtn.style.display = "";
-          spinAgainBtn.textContent = `Крутить ещё 🍀 (${state.attemptsLeft})`;
-          spinAgainBtn.disabled = false;
-        } else {
-          spinAgainBtn.style.display = "none";
-        }
+      if (state.attemptsLeft === 1) {
+        // Первый спин: показываем первый приз и кнопку "Хочу ещё"
+        $("wheel-first-prize-block").style.display = "";
+        $("wheel-second-prize-block").style.display = "none";
+        $("wheel-1st-actions").style.display = "";
+        $("wheel-2nd-actions").style.display = "none";
+        const winIconEl = $("wheel-win-icon");
+        const prizeTextEl = $("wheel-prize-text");
+        if (winIconEl) winIconEl.textContent = state.firstPrize.icon;
+        if (prizeTextEl) prizeTextEl.textContent = state.firstPrize.fullName;
+      } else if (state.attemptsLeft === 0 && state.firstPrize && state.currentPrize) {
+        // Второй спин: показываем оба приза
+        $("wheel-first-prize-block").style.display = "none";
+        $("wheel-second-prize-block").style.display = "";
+        $("wheel-1st-actions").style.display = "none";
+        $("wheel-2nd-actions").style.display = "";
+        $("wheel-prize-1-icon").textContent = state.firstPrize.icon;
+        $("wheel-prize-1-text").textContent = state.firstPrize.fullName;
+        $("wheel-prize-2-icon").textContent = state.currentPrize.icon;
+        $("wheel-prize-2-text").textContent = state.currentPrize.fullName;
       }
 
       playDing();
@@ -1132,11 +1180,20 @@ input[type="text"]:focus { border-color: #ffd166; }
     }, 5000);
   };
 
+  window.acceptFirstPrize = function () {
+    state.currentPrize = state.firstPrize;
+    window.acceptPrize();
+  };
+
+  window.acceptSecondPrize = function () {
+    if (!state.currentPrize) return;
+    window.acceptPrize();
+  };
+
   window.acceptPrize = function () {
     if (!state.currentPrize) return;
     if (!state.participantTicket) {
       state.participantTicket = `#2027-${1000 + getRandomInt(9000)}`;
-      state.participantNumber = 100 + getRandomInt(900);
     }
     if (!state.wishText) {
       state.wishText = applyPersonalizedTheme(state.participantName);
@@ -1146,81 +1203,31 @@ input[type="text"]:focus { border-color: #ffd166; }
     playFanfare();
     vibrate([80, 50, 80, 50, 120]);
     launchConfetti();
+
+    // Передаём первый приз как second для отображения в финале
+    const firstPrizeName = state.firstPrize ? state.firstPrize.fullName : null;
     renderFinalCard(
       state.participantName,
       state.participantTicket,
       state.currentPrize.fullName,
-      state.wishText,
-      state.participantNumber
+      firstPrizeName
     );
   };
 
-  /* === Sharing === */
-  function buildShareText() {
-    const name = state.participantName || "подруга";
-    const prize = state.currentPrize ? state.currentPrize.fullName : "новогодний сюрприз";
-    const ticket = state.participantTicket || "#2027-XXXX";
-    return `🎄 ${name}, твой новогодний подарок: ${prize}! Номер участницы: ${ticket}. С наступающим Новым 2027 годом! ✨`;
-  }
-
-  window.shareWhatsApp = function () {
-    const text = encodeURIComponent(buildShareText());
-    window.open(`https://wa.me/?text=${text}`, "_blank");
-  };
-
-  window.shareTelegram = function () {
-    const text = encodeURIComponent(buildShareText());
-    const url = encodeURIComponent(window.location.href);
-    window.open(`https://t.me/share/url?url=${url}&text=${text}`, "_blank");
-  };
-
-  window.copyResult = function () {
-    const text = buildShareText();
-    const btn = $("copy-btn");
-    if (!btn) return;
-    const original = btn.textContent;
-    const showCopied = () => {
-      btn.textContent = "✅ Скопировано!";
-      setTimeout(() => { btn.textContent = original; }, 1800);
-    };
-    if (navigator.clipboard && navigator.clipboard.writeText) {
-      navigator.clipboard.writeText(text).then(showCopied).catch(() => fallbackCopy(text, showCopied));
-    } else {
-      fallbackCopy(text, showCopied);
-    }
-  };
-
-  function fallbackCopy(text, onSuccess) {
-    try {
-      const ta = document.createElement("textarea");
-      ta.value = text;
-      ta.style.position = "fixed";
-      ta.style.opacity = "0";
-      document.body.appendChild(ta);
-      ta.focus();
-      ta.select();
-      const ok = document.execCommand("copy");
-      document.body.removeChild(ta);
-      if (ok && onSuccess) onSuccess();
-    } catch (e) {}
-  }
-
-  /* === Snow & Confetti === */
+  /* === Снег === */
   const snowCanvas = $("snow-canvas");
-  const confettiCanvasEl = $("confetti-canvas");
-  let sCtx = null, cCtx = null;
-  if (snowCanvas) sCtx = snowCanvas.getContext("2d");
-  if (confettiCanvasEl) cCtx = confettiCanvasEl.getContext("2d");
-
+  const confettiCanvas = $("confetti-canvas");
+  let sCtx = snowCanvas ? snowCanvas.getContext("2d") : null;
+  let cCtx = confettiCanvas ? confettiCanvas.getContext("2d") : null;
   let snowflakes = [];
   let confettiPieces = [];
   let confettiRunning = false;
   let snowRunning = false;
 
   function resizeCanvases() {
-    if (snowCanvas && confettiCanvasEl) {
-      snowCanvas.width = confettiCanvasEl.width = window.innerWidth;
-      snowCanvas.height = confettiCanvasEl.height = window.innerHeight;
+    if (snowCanvas && confettiCanvas) {
+      snowCanvas.width = confettiCanvas.width = window.innerWidth;
+      snowCanvas.height = confettiCanvas.height = window.innerHeight;
     }
   }
 
@@ -1237,7 +1244,7 @@ input[type="text"]:focus { border-color: #ffd166; }
   }
 
   function animateSnow() {
-    if (reducedMotion || !sCtx || !snowCanvas) return;
+    if (reducedMotion || !sCtx) return;
     sCtx.clearRect(0, 0, snowCanvas.width, snowCanvas.height);
     sCtx.fillStyle = "rgba(255, 255, 255, 0.75)";
     sCtx.beginPath();
@@ -1259,7 +1266,7 @@ input[type="text"]:focus { border-color: #ffd166; }
   }
 
   function launchConfetti() {
-    if (reducedMotion || !confettiCanvasEl) return;
+    if (reducedMotion || !confettiCanvas) return;
     const colors = ["#ffd166", "#ef233c", "#06d6a0", "#ffffff", "#ff9f1c"];
     for (let i = 0; i < 110; i++) {
       confettiPieces.push({
@@ -1279,10 +1286,10 @@ input[type="text"]:focus { border-color: #ffd166; }
   function animateConfetti() {
     if (confettiPieces.length === 0) {
       confettiRunning = false;
-      if (cCtx && confettiCanvasEl) cCtx.clearRect(0, 0, confettiCanvasEl.width, confettiCanvasEl.height);
+      if (cCtx && confettiCanvas) cCtx.clearRect(0, 0, confettiCanvas.width, confettiCanvas.height);
       return;
     }
-    if (cCtx && confettiCanvasEl) cCtx.clearRect(0, 0, confettiCanvasEl.width, confettiCanvasEl.height);
+    if (cCtx && confettiCanvas) cCtx.clearRect(0, 0, confettiCanvas.width, confettiCanvas.height);
     for (let i = confettiPieces.length - 1; i >= 0; i--) {
       const p = confettiPieces[i];
       p.x += p.vx; p.y += p.vy; p.vy += 0.35; p.rotation += p.vRot;
@@ -1294,7 +1301,7 @@ input[type="text"]:focus { border-color: #ffd166; }
         cCtx.fillRect(-p.size / 2, -p.size / 2, p.size, p.size * 0.6);
         cCtx.restore();
       }
-      if (p.y > (confettiCanvasEl?.height ?? window.innerHeight)) confettiPieces.splice(i, 1);
+      if (p.y > (confettiCanvas?.height ?? window.innerHeight)) confettiPieces.splice(i, 1);
     }
     requestAnimationFrame(animateConfetti);
   }
@@ -1307,19 +1314,6 @@ input[type="text"]:focus { border-color: #ffd166; }
   resizeCanvases();
   initSnow();
   startSnowIfNeeded();
-
-  // Start after DOM is ready
-  if (document.readyState === "loading") {
-    document.addEventListener("DOMContentLoaded", () => {
-      const titleEl = $("mode-title");
-      if (titleEl) titleEl.addEventListener("pointerdown", () => { window.handleSecretReset(); });
-      if (!checkAlreadyPlayed()) { showScreen("screen-1"); }
-    });
-  } else {
-    const titleEl = $("mode-title");
-    if (titleEl) titleEl.addEventListener("pointerdown", () => { window.handleSecretReset(); });
-    if (!checkAlreadyPlayed()) { showScreen("screen-1"); }
-  }
 })();
 </script>
 </body>
