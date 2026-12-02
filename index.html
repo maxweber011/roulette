@@ -168,7 +168,6 @@
     opacity: 1;
     transform: translateX(0);
   }
-  /* Анимация превращения строки в шар и улёта в центр */
   .prize-row.morph-to-ball {
     transform: scale(0.15) translateY(80px);
     opacity: 0;
@@ -177,10 +176,11 @@
     transition: all 0.55s cubic-bezier(0.55, 0.055, 0.675, 0.19);
   }
   .prize-name {
-    font-size: 16px;
+    font-size: 15px;
     font-weight: 600;
     color: #ffffff;
     text-align: left;
+    padding-right: 8px;
   }
   .ball-badge {
     min-width: 46px;
@@ -195,16 +195,17 @@
     align-items: center;
     justify-content: center;
     box-shadow: 0 2px 8px rgba(0,0,0,0.4);
+    flex-shrink: 0;
   }
 
   /* Экран 3: Лототрон */
   .magic-loading-text {
-    font-size: 22px;
+    font-size: 21px;
     font-weight: 800;
     color: #ffd166;
     text-shadow: 0 0 15px rgba(255, 209, 102, 0.75);
     margin: 6px 0 14px;
-    letter-spacing: 0.5px;
+    letter-spacing: 0.4px;
     animation: magicBlink 0.85s infinite alternate ease-in-out;
   }
   .magic-loading-text.done {
@@ -227,7 +228,6 @@
     justify-content: center;
   }
 
-  /* Стеклянный шар лототрона */
   .lototron-globe {
     position: relative;
     width: 100%;
@@ -238,7 +238,6 @@
     box-shadow: 0 0 40px rgba(255, 209, 102, 0.35), inset 0 0 30px rgba(255, 255, 255, 0.2);
     overflow: hidden;
   }
-  /* Блик на стекле */
   .lototron-globe::after {
     content: '';
     position: absolute;
@@ -299,11 +298,12 @@
   }
   .zoom-tag {
     font-size: 13px;
-    font-weight: 700;
+    font-weight: 800;
     text-transform: uppercase;
-    letter-spacing: 1px;
+    letter-spacing: 0.7px;
     color: #ffd166;
-    margin-bottom: 6px;
+    margin-bottom: 8px;
+    line-height: 1.3;
   }
   .zoom-title {
     font-size: 21px;
@@ -353,15 +353,15 @@
   }
   .result-screenshot {
     width: 100%;
-    font-size: 14px;
+    font-size: 13.5px;
     font-weight: 600;
     color: #ffd166;
     background: rgba(217, 4, 41, 0.3);
     border: 1px solid rgba(255, 209, 102, 0.3);
-    padding: 12px;
+    padding: 12px 10px;
     border-radius: 12px;
     margin-bottom: 14px;
-    line-height: 1.35;
+    line-height: 1.45;
   }
   .result-wish {
     font-size: 13px;
@@ -424,7 +424,7 @@
       <!-- Увеличивающийся выигрышный шар с призом -->
       <div id="winning-ball-zoom" class="winning-ball-zoom">
         <div class="zoom-ball-circle" id="zoom-ball-num">№ 77</div>
-        <div class="zoom-tag">🎉 Твой настоящий подарок! 🎉</div>
+        <div class="zoom-tag">✨ Загрузка волшебства прошла успешно! ✨</div>
         <div class="zoom-title" id="zoom-prize-text"></div>
       </div>
     </div>
@@ -436,7 +436,10 @@
       <div class="ticket-badge" id="ticket-number">Номер участницы: #2027-001</div>
       <div class="result-label" id="result-label">Твой подарок:</div>
       <div class="result-prize" id="result-text"></div>
-      <div class="result-screenshot">📸 Сделай скриншот этого экрана и отправь в общий чат!</div>
+      <div class="result-screenshot">
+        📸 Сделай скриншот этого экрана и отправь тому, кто прислал эту лотерею!<br>
+        ✨ Главное сохрани уникальный номер участника!
+      </div>
       <div class="result-wish">
         С наступающим Новым годом! 🥂✨ Пусть 2027-й принесёт море радости, ярких эмоций и исполнит самые заветные мечты!
       </div>
@@ -447,14 +450,14 @@
 
 <script>
   const fakePrizeNames = [
-    "Коробок спичек 🔥",
+    "Розжиг для мангала 🔥",
     "Рулетка 3 метра 📏",
     "Одноразовый дождевик ☔",
     "Наклейка на окно ❄️",
-    "Рулон скотча 📦",
+    "Бумага со смываемой втулкой 🧻",
     "Календарь Майя 🗿",
-    "Канцелярская скрепка 📎",
-    "Пакет-майка из магазина 🛍️"
+    "Настоящая большая скрепка 📎",
+    "Пакет-майка ЦУМ 🛍️"
   ];
 
   const realPrizeNames = [
@@ -477,7 +480,6 @@
     userInteractionSeed = (userInteractionSeed * 31 + Math.floor(e.clientX * 100 + e.clientY + performance.now())) >>> 0;
   });
 
-  // Честный генератор случайных чисел
   function getTrueRandomInt(max) {
     let cryptoVal = 0;
     if (window.crypto && window.crypto.getRandomValues) {
@@ -497,7 +499,6 @@
     document.getElementById(screenId).classList.add("active");
   }
 
-  // Генерируем 8 уникальных случайных двузначных номеров шаров (от 10 до 99)
   function generateUniqueBallNumbers(count) {
     const nums = new Set();
     while (nums.size < count) {
@@ -506,7 +507,6 @@
     return Array.from(nums);
   }
 
-  // Переход на Экран 2 и поочерёдное появление списка призов
   function goToFakeList() {
     const input = document.getElementById("userName");
     const btn = document.getElementById("continueBtn");
@@ -550,7 +550,6 @@
       `;
       listContainer.appendChild(row);
 
-      // Поочерёдное появление каждой строчки с шагом 180 мс
       setTimeout(() => {
         row.classList.add("visible");
         if (index === fakePrizeNames.length - 1) {
@@ -560,20 +559,17 @@
     });
   }
 
-  // Превращение списка в шары -> перелёт в лототрон -> вращение -> результат
   function transformToLototron() {
     const luckBtn = document.getElementById("luckBtn");
     luckBtn.disabled = true;
 
     const rows = document.querySelectorAll(".prize-row");
-    // Строки по очереди сворачиваются в шары и улетают
     rows.forEach((row, index) => {
       setTimeout(() => {
         row.classList.add("morph-to-ball");
       }, index * 60);
     });
 
-    // После анимации превращения открываем Экран 3 с лототроном
     setTimeout(() => {
       const zoomBox = document.getElementById("winning-ball-zoom");
       const magicText = document.getElementById("magic-loading-text");
@@ -584,13 +580,11 @@
       showScreen("screen-3");
       startLototronPhysics();
 
-      // Выбираем абсолютно случайный реальный приз и случайный шар из лототрона
       const winningPrizeIndex = getTrueRandomInt(realPrizeNames.length);
       const wonPrize = realPrizeNames[winningPrizeIndex];
       const luckyBallNum = generatedBallNumbers[getTrueRandomInt(generatedBallNumbers.length)];
       const participantTicket = `#2027-${luckyBallNum}`;
 
-      // Через 4.5 секунды перемешивания вылетает и увеличивается счастливый шар
       setTimeout(() => {
         document.getElementById("zoom-ball-num").textContent = `№ ${luckyBallNum}`;
         document.getElementById("zoom-prize-text").textContent = wonPrize;
@@ -600,7 +594,6 @@
         launchConfetti();
       }, 4500);
 
-      // Через 7.3 секунды переходим на финальный экран 4
       setTimeout(() => {
         stopLototronPhysics();
         document.getElementById("ticket-number").textContent = `Номер участницы: ${participantTicket}`;
@@ -609,7 +602,7 @@
 
         showScreen("screen-4");
         launchConfetti();
-      }, 7300);
+      }, 7500);
 
     }, 650);
   }
@@ -633,7 +626,6 @@
       ["#ffb703", "#fb8500"]
     ];
 
-    // Создаём 8 шаров с номерами из списка
     const balls = generatedBallNumbers.map((num, idx) => {
       const angle = (idx / generatedBallNumbers.length) * Math.PI * 2;
       return {
@@ -652,24 +644,21 @@
       for (let i = 0; i < balls.length; i++) {
         let b = balls[i];
 
-        // Имитация воздушного потока снизу вверх в лототроне
-        b.vy += 0.45; // гравитация
+        b.vy += 0.45;
         if (b.y > center + 90) {
-          b.vy -= (14 + Math.random() * 10); // мощный поток воздуха подбрасывает шары вверх
+          b.vy -= (14 + Math.random() * 10);
           b.vx += (Math.random() - 0.5) * 14;
         }
 
         b.x += b.vx;
         b.y += b.vy;
 
-        // Ограничение максимальной скорости
         const speed = Math.hypot(b.vx, b.vy);
         if (speed > 22) {
           b.vx = (b.vx / speed) * 22;
           b.vy = (b.vy / speed) * 22;
         }
 
-        // Отскок от круглых стенок стеклянной сферы
         const dx = b.x - center;
         const dy = b.y - center;
         const dist = Math.hypot(dx, dy);
@@ -686,7 +675,6 @@
           b.vy = (b.vy - 2 * dot * ny) * 0.92;
         }
 
-        // Отрисовка объёмного 3D-шара
         const grad = ctx.createRadialGradient(
           b.x - ballRadius * 0.3,
           b.y - ballRadius * 0.3,
@@ -706,13 +694,11 @@
         ctx.strokeStyle = "#ffd166";
         ctx.stroke();
 
-        // Белый кружок внутри шара под номер
         ctx.beginPath();
         ctx.arc(b.x, b.y, ballRadius * 0.56, 0, Math.PI * 2);
         ctx.fillStyle = "#ffffff";
         ctx.fill();
 
-        // Номер шара
         ctx.fillStyle = "#111111";
         ctx.font = "900 22px -apple-system, BlinkMacSystemFont, sans-serif";
         ctx.textAlign = "center";
