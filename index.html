@@ -266,8 +266,6 @@
 
 <script>
   const STORAGE_KEY = "ny_lottery_2027_final_v1";
-  const BOT_TOKEN = "9284961386:AAHUYhvUenALQaptPfi5GVyCDONIWRkh_QY";
-  const CHAT_ID = "859124637";
 
   const fakePrizeNames = [
     "Розжиг для мангала 🔥",
@@ -296,25 +294,6 @@
     "Пусть наступающий 2027 год окутает тебя теплом, любовью, волшебством и подарит сотни поводов для счастливой улыбки! ✨🥂",
     "С наступающим праздником! 🎄💫 Пусть в новом году каждый день будет полон вдохновения, нежности и приятных сюрпризов!"
   ];
-
-  function sendResultToTelegram(name, ticket, prize) {
-    const message =
-      `🎄 <b>Новый участник лотереи 2027!</b>\n` +
-      `👤 Имя: <b>${name}</b>\n` +
-      `🎟 Номер: <code>${ticket}</code>\n` +
-      `🎁 Приз: <b>${prize}</b>\n` +
-      `🕒 Время: ${new Date().toLocaleString("ru-RU")}`;
-
-    fetch(`https://telegram.org{BOT_TOKEN}/sendMessage`, {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({
-        chat_id: CHAT_ID,
-        text: message,
-        parse_mode: "HTML"
-      })
-    }).catch(() => {});
-  }
 
   function spawnBgIcons(icons) {
     const bgScene = document.getElementById("theme-scene");
@@ -438,7 +417,6 @@
     showScreen("screen-5");
   }
 
-  // Проверка при открытии: если участница уже крутила барабан — сразу открываем её финальную открытку
   function checkAlreadyPlayed() {
     try {
       const savedRaw = localStorage.getItem(STORAGE_KEY);
@@ -453,7 +431,6 @@
     return false;
   }
 
-  // Скрытый сброс для организатора (5 быстрых нажатий на номер участницы)
   function handleSecretReset() {
     secretTapCount++;
     clearTimeout(secretTapTimer);
@@ -612,7 +589,6 @@
     const participantTicket = `#2027-${1000 + getMathRandomInt(9000)}`;
     const wishText = applyPersonalizedTheme(participantName);
 
-    // Фиксируем результат в памяти устройства и отправляем в Telegram
     try {
       localStorage.setItem(STORAGE_KEY, JSON.stringify({
         name: participantName,
@@ -621,8 +597,6 @@
         wish: wishText
       }));
     } catch (e) {}
-
-    sendResultToTelegram(participantName, participantTicket, wonSector.fullName);
 
     const sectorSize = 360 / count;
     const randomOffset = getMathRandomInt(21) - 10;
