@@ -23,6 +23,41 @@
     overflow-x: hidden;
     text-align: center;
     position: relative;
+    transition: background 0.8s ease;
+  }
+
+  /* Тематические фоны для финального экрана */
+  body.theme-nastya {
+    background: radial-gradient(circle at 50% 20%, #240046 0%, #10002b 55%, #030014 100%);
+  }
+  body.theme-dasha {
+    background: linear-gradient(180deg, #3c1642 0%, #7b2cbf 35%, #e07a5f 70%, #1d3557 100%);
+  }
+  body.theme-anya {
+    background: linear-gradient(180deg, #0f4c5c 0%, #1b6ca8 40%, #e36414 75%, #2b190e 100%);
+  }
+  body.theme-yulya {
+    background: radial-gradient(circle at top, #7f1d1d 0%, #450a0a 55%, #1c0505 100%);
+  }
+  body.theme-ira {
+    background: linear-gradient(135deg, #0f172a 0%, #1e293b 50%, #090d16 100%);
+  }
+  body.theme-default {
+    background: radial-gradient(circle at top, #590d22 0%, #2b0610 65%, #120206 100%);
+  }
+
+  /* Контейнер тематической сцены на фоне */
+  #theme-scene {
+    position: fixed;
+    inset: 0;
+    z-index: 2;
+    pointer-events: none;
+    overflow: hidden;
+    opacity: 0;
+    transition: opacity 0.8s ease;
+  }
+  #theme-scene.visible {
+    opacity: 1;
   }
 
   #snow-canvas, #confetti-canvas {
@@ -33,12 +68,12 @@
     height: 100%;
     pointer-events: none;
   }
-  #snow-canvas { z-index: 1; }
+  #snow-canvas { z-index: 3; }
   #confetti-canvas { z-index: 40; }
 
   .screen {
     position: relative;
-    z-index: 5;
+    z-index: 10;
     display: none;
     flex-direction: column;
     align-items: center;
@@ -78,7 +113,7 @@
     max-width: 340px;
   }
 
-  /* Экран 1: Карточка ввода имени */
+  /* Экран 1 */
   .welcome-card {
     width: 100%;
     padding: 28px 22px;
@@ -143,7 +178,7 @@
     min-height: 18px;
   }
 
-  /* Экран 2: Появляющийся список ложных призов */
+  /* Экран 2 */
   .prize-list {
     width: 100%;
     display: flex;
@@ -257,7 +292,6 @@
     display: block;
   }
 
-  /* Вылетевший и увеличенный счастливый шар */
   .winning-ball-zoom {
     position: absolute;
     top: 50%;
@@ -316,73 +350,139 @@
   /* Экран 4: Финальная карточка */
   .result-card {
     width: 100%;
-    padding: 26px 20px;
+    padding: 20px 16px;
     border-radius: 22px;
-    background: rgba(255, 255, 255, 0.12);
-    backdrop-filter: blur(10px);
-    border: 1px solid rgba(255, 209, 102, 0.55);
-    box-shadow: 0 12px 35px rgba(0, 0, 0, 0.45);
+    background: rgba(15, 18, 25, 0.62);
+    backdrop-filter: blur(12px);
+    border: 1.5px solid rgba(255, 209, 102, 0.65);
+    box-shadow: 0 12px 35px rgba(0, 0, 0, 0.55);
     display: flex;
     flex-direction: column;
+    align-items: center;
+    text-align: center;
+  }
+  /* Блок анимированных персонажей / иллюстраций внутри карточки */
+  .card-illustration {
+    width: 100%;
+    margin-bottom: 10px;
+    display: flex;
+    justify-content: center;
     align-items: center;
   }
   .ticket-badge {
     display: inline-block;
-    margin-bottom: 14px;
-    padding: 6px 16px;
+    margin-bottom: 10px;
+    padding: 5px 15px;
     border-radius: 20px;
     background: rgba(255, 209, 102, 0.22);
     border: 1px solid #ffd166;
-    font-size: 14px;
+    font-size: 13.5px;
     font-weight: 800;
     color: #ffd166;
     letter-spacing: 0.6px;
   }
   .result-label {
-    font-size: 15px;
-    color: #d8f3dc;
-    margin-bottom: 8px;
+    font-size: 15.5px;
+    color: #e2e8f0;
+    margin-bottom: 4px;
+  }
+  .result-label strong {
+    color: #ffd166;
+    font-weight: 800;
   }
   .result-prize {
-    font-size: 22px;
+    font-size: 20.5px;
     font-weight: 800;
     color: #ffffff;
-    line-height: 1.3;
-    margin-bottom: 18px;
-    text-shadow: 0 2px 8px rgba(0,0,0,0.4);
-  }
-  .result-screenshot {
-    width: 100%;
-    font-size: 13.5px;
-    font-weight: 600;
-    color: #ffd166;
-    background: rgba(217, 4, 41, 0.3);
-    border: 1px solid rgba(255, 209, 102, 0.3);
-    padding: 12px 10px;
-    border-radius: 12px;
-    margin-bottom: 14px;
-    line-height: 1.45;
+    line-height: 1.25;
+    margin-bottom: 12px;
+    text-shadow: 0 2px 8px rgba(0,0,0,0.5);
   }
   .result-wish {
     font-size: 13px;
-    color: #d8f3dc;
-    line-height: 1.45;
-    opacity: 0.95;
+    color: #f8fafc;
+    background: rgba(255, 255, 255, 0.08);
+    border: 1px solid rgba(255, 255, 255, 0.16);
+    border-radius: 14px;
+    padding: 11px 12px;
+    line-height: 1.42;
+    margin-bottom: 12px;
+    width: 100%;
+  }
+  .result-screenshot {
+    width: 100%;
+    font-size: 12.5px;
+    font-weight: 600;
+    color: #ffd166;
+    background: rgba(217, 4, 41, 0.35);
+    border: 1px solid rgba(255, 209, 102, 0.4);
+    padding: 9px 8px;
+    border-radius: 12px;
+    margin-bottom: 9px;
+    line-height: 1.38;
+    text-align: center;
+  }
+  .result-save-num {
+    font-size: 13px;
+    font-weight: 700;
+    color: #ffffff;
+    margin-bottom: 7px;
+    line-height: 1.3;
+  }
+  .result-draw-date {
+    font-size: 12px;
+    font-weight: 700;
+    color: #ffd166;
+    background: rgba(255, 209, 102, 0.15);
+    padding: 6px 13px;
+    border-radius: 20px;
+    border: 1px dashed rgba(255, 209, 102, 0.6);
   }
 
   .test-reset-btn {
-    margin-top: 18px;
-    background: transparent;
-    border: 1px solid rgba(255, 255, 255, 0.3);
-    color: rgba(255, 255, 255, 0.7);
-    padding: 8px 16px;
+    margin-top: 12px;
+    background: rgba(0, 0, 0, 0.4);
+    border: 1px solid rgba(255, 255, 255, 0.35);
+    color: rgba(255, 255, 255, 0.85);
+    padding: 7px 15px;
     border-radius: 20px;
     font-size: 12px;
     cursor: pointer;
   }
+
+  /* Анимации для тематических сцен */
+  @keyframes floatHero {
+    0%, 100% { transform: translateY(0px) rotate(-2deg); }
+    50% { transform: translateY(-7px) rotate(2deg); }
+  }
+  @keyframes soarEagle {
+    0%, 100% { transform: translate(0, 0) rotate(-3deg); }
+    50% { transform: translate(12px, -8px) rotate(3deg); }
+  }
+  @keyframes flickerFire {
+    0%, 100% { transform: scaleY(1) scaleX(1); opacity: 0.9; }
+    50% { transform: scaleY(1.18) scaleX(0.92); opacity: 1; }
+  }
+  @keyframes floatHeart {
+    0% { transform: translateY(105vh) scale(0.7); opacity: 0; }
+    20% { opacity: 0.75; }
+    80% { opacity: 0.75; }
+    100% { transform: translateY(-10vh) scale(1.15); opacity: 0; }
+  }
+  .floating-heart {
+    position: absolute;
+    bottom: -30px;
+    color: #ff4d6d;
+    font-size: 22px;
+    animation: floatHeart linear infinite;
+    filter: drop-shadow(0 0 6px rgba(255, 77, 109, 0.6));
+  }
 </style>
 </head>
 <body>
+
+  <!-- Тематический фон для финального экрана -->
+  <div id="theme-scene"></div>
 
   <canvas id="snow-canvas"></canvas>
   <canvas id="confetti-canvas"></canvas>
@@ -421,7 +521,6 @@
         <canvas id="lototron-canvas" width="600" height="600"></canvas>
       </div>
 
-      <!-- Увеличивающийся выигрышный шар с призом -->
       <div id="winning-ball-zoom" class="winning-ball-zoom">
         <div class="zoom-ball-circle" id="zoom-ball-num">№ 77</div>
         <div class="zoom-tag">✨ Загрузка волшебства прошла успешно! ✨</div>
@@ -433,16 +532,19 @@
   <!-- ЭКРАН 4: РЕЗУЛЬТАТ И НОМЕР УЧАСТНИЦЫ -->
   <div id="screen-4" class="screen">
     <div class="result-card">
-      <div class="ticket-badge" id="ticket-number">Номер участницы: #2027-001</div>
-      <div class="result-label" id="result-label">Твой подарок:</div>
+      <!-- Тематическая иллюстрация / персонажи -->
+      <div class="card-illustration" id="card-illustration"></div>
+
+      <div class="ticket-badge" id="ticket-number">Номер участницы: #2027-0000</div>
+      <div class="result-label" id="result-label"></div>
       <div class="result-prize" id="result-text"></div>
+      <div class="result-wish" id="result-wish"></div>
       <div class="result-screenshot">
-        📸 Сделай скриншот этого экрана и отправь тому, кто прислал эту лотерею!<br>
-        ✨ Главное сохрани уникальный номер участника!
+        📸 Сделай скриншот этого экрана и отправь тому,<br>
+        кто прислал эту лотерею!
       </div>
-      <div class="result-wish">
-        С наступающим Новым годом! 🥂✨ Пусть 2027-й принесёт море радости, ярких эмоций и исполнит самые заветные мечты!
-      </div>
+      <div class="result-save-num">✨ Главное сохрани уникальный номер участника! ✨</div>
+      <div class="result-draw-date">🎄 Уникальный номер участвует в розыгрыше 31 декабря 🎁</div>
     </div>
 
     <button class="test-reset-btn" onclick="resetForTest()">🔄 Пройти ещё раз (тест)</button>
@@ -471,16 +573,218 @@
     "Твой депозит в караоке компенсирует Дед Мороз 🎤"
   ];
 
+  const defaultWishes = [
+    "С наступающим Новым годом! 🥂✨ Пусть 2027-й принесёт море радости, ярких эмоций и исполнит самые заветные мечты!",
+    "Пусть наступающий 2027 год окутает тебя теплом, любовью, волшебством и подарит сотни поводов для счастливой улыбки! ✨🥂",
+    "С наступающим праздником! 🎄💫 Пусть в новом году каждый день будет полон вдохновения, нежности и приятных сюрпризов!"
+  ];
+
+  // Генератор тематического оформления (текст + фон + векторная сцена/персонажи)
+  function applyPersonalizedTheme(rawName) {
+    const clean = rawName.toLowerCase().replace(/ё/g, "е");
+    const body = document.body;
+    const bgScene = document.getElementById("theme-scene");
+    const cardIllus = document.getElementById("card-illustration");
+
+    // Сброс классов темы
+    body.className = "";
+    bgScene.innerHTML = "";
+    cardIllus.innerHTML = "";
+
+    // 1. НАСТЯ -> Стражи Галактики (Звёздный Лорд, Ракета и Грут)
+    if (/(наст|анастас)/.test(clean)) {
+      body.classList.add("theme-nastya");
+      bgScene.innerHTML = `
+        <svg width="100%" height="100%" viewBox="0 0 400 800" preserveAspectRatio="xMidYMid slice">
+          <circle cx="60" cy="110" r="2" fill="#fff" opacity="0.8"/>
+          <circle cx="330" cy="90" r="2.5" fill="#ffd166" opacity="0.9"/>
+          <circle cx="190" cy="60" r="1.8" fill="#c77dff" opacity="0.8"/>
+          <circle cx="80" cy="680" r="2.2" fill="#fff" opacity="0.7"/>
+          <circle cx="340" cy="620" r="2" fill="#ffd166" opacity="0.8"/>
+          <circle cx="320" cy="150" r="45" fill="#7b2cbf" opacity="0.25"/>
+          <ellipse cx="320" cy="150" rx="75" ry="14" fill="none" stroke="#e0aaff" stroke-width="2" opacity="0.35" transform="rotate(-20 320 150)"/>
+        </svg>`;
+      cardIllus.innerHTML = `
+        <svg width="240" height="72" viewBox="0 0 240 72">
+          <!-- Звёздный Лорд (шлем) -->
+          <g style="animation: floatHero 2.8s infinite ease-in-out; transform-origin: 45px 36px;">
+            <rect x="27" y="14" width="36" height="42" rx="16" fill="#6c757d" stroke="#ffd166" stroke-width="2"/>
+            <rect x="33" y="10" width="24" height="8" rx="4" fill="#495057"/>
+            <circle cx="38" cy="33" r="6" fill="#ef233c"/>
+            <circle cx="52" cy="33" r="6" fill="#ef233c"/>
+            <path d="M35 46 L55 46" stroke="#adb5bd" stroke-width="3" stroke-linecap="round"/>
+          </g>
+          <!-- Малыш Грут -->
+          <g style="animation: floatHero 2.4s infinite ease-in-out 0.4s; transform-origin: 120px 36px;">
+            <path d="M107 52 L133 52 L129 68 L111 68 Z" fill="#e9ecef"/>
+            <rect x="108" y="22" width="24" height="30" rx="6" fill="#8d5b4c"/>
+            <path d="M108 22 L106 12 L113 19 L120 10 L126 19 L133 12 L132 22 Z" fill="#6f4538"/>
+            <circle cx="115" cy="34" r="3" fill="#111"/>
+            <circle cx="125" cy="34" r="3" fill="#111"/>
+            <path d="M116 42 Q120 46 124 42" stroke="#111" stroke-width="2" fill="none" stroke-linecap="round"/>
+            <path d="M128 16 Q134 10 136 16 Q131 19 128 16 Z" fill="#52b788"/>
+          </g>
+          <!-- Ракета (Енот) -->
+          <g style="animation: floatHero 2.6s infinite ease-in-out 0.8s; transform-origin: 195px 36px;">
+            <polygon points="175,26 172,10 186,18" fill="#8d6e63"/>
+            <polygon points="215,26 218,10 204,18" fill="#8d6e63"/>
+            <ellipse cx="195" cy="38" rx="22" ry="18" fill="#8d6e63"/>
+            <ellipse cx="187" cy="37" rx="8" ry="6" fill="#3e2723"/>
+            <ellipse cx="203" cy="37" rx="8" ry="6" fill="#3e2723"/>
+            <circle cx="187" cy="37" r="2.5" fill="#fff"/>
+            <circle cx="203" cy="37" r="2.5" fill="#fff"/>
+            <ellipse cx="195" cy="45" rx="9" ry="6" fill="#d7ccc8"/>
+            <circle cx="195" cy="43" r="3" fill="#111"/>
+          </g>
+        </svg>`;
+      bgScene.classList.add("visible");
+      return "🚀 Внимание, на связи Стражи Галактики! Звёздный Лорд уже включил праздничный плейлист, Ракета подготовил салют из звёзд, а Грут просил передать: «Я есть Грут!» — что в переводе с древесного означает: пусть 2027 год принесёт тебе космическое счастье, невероятные приключения и море любви! 🌌✨";
+    }
+
+    // 2. ДАША -> Кавказский стиль (Горы и Орёл)
+    if (/(даш|дарь|дарья)/.test(clean)) {
+      body.classList.add("theme-dasha");
+      bgScene.innerHTML = `
+        <svg width="100%" height="100%" viewBox="0 0 400 800" preserveAspectRatio="xMidYMid slice">
+          <circle cx="200" cy="480" r="85" fill="#ffd166" opacity="0.35"/>
+          <!-- Заснеженные вершины гор -->
+          <polygon points="-40,800 110,490 250,800" fill="#1d3557"/>
+          <polygon points="110,490 78,555 105,542 125,560 142,555" fill="#f1faee"/>
+          <polygon points="140,800 290,460 440,800" fill="#14213d"/>
+          <polygon points="290,460 252,545 282,530 302,550 328,545" fill="#ffffff"/>
+          <!-- Парящий орёл -->
+          <g style="animation: soarEagle 4s infinite ease-in-out;">
+            <path d="M130 140 Q165 115 190 138 Q215 115 250 140 Q215 132 190 148 Q165 132 130 140 Z" fill="#1b1b1b" stroke="#ffd166" stroke-width="1.5"/>
+          </g>
+        </svg>`;
+      cardIllus.innerHTML = `
+        <svg width="180" height="62" viewBox="0 0 180 62">
+          <polygon points="10,58 55,14 100,58" fill="#2b2d42" stroke="#ffd166" stroke-width="1.5"/>
+          <polygon points="55,14 42,28 53,24 62,29 68,28" fill="#fff"/>
+          <polygon points="75,58 125,10 170,58" fill="#1d3557" stroke="#ffd166" stroke-width="1.5"/>
+          <polygon points="125,10 110,26 122,22 132,27 140,26" fill="#fff"/>
+          <path d="M68 18 Q84 6 94 17 Q104 6 120 18 Q104 14 94 22 Q84 14 68 18 Z" fill="#ffd166"/>
+        </svg>`;
+      bgScene.classList.add("visible");
+      return "🍷 Вай, красавица! Пусть в наступающем 2027 году твоя жизнь будет сладкой, как горный мёд, яркой, как лезгинка, и щедрой, как кавказское застолье! Желаю, чтобы счастье в твой дом заходило без стука, глаза сияли ярче звёзд над Эльбрусом, а удача всегда шла рядом! Вах, с наступающим! 🏔️🥂✨";
+    }
+
+    // 3. АНЯ -> Море, природа, мангал
+    if (/(анн|аня|анеч|анют)/.test(clean)) {
+      body.classList.add("theme-anya");
+      bgScene.innerHTML = `
+        <svg width="100%" height="100%" viewBox="0 0 400 800" preserveAspectRatio="xMidYMid slice">
+          <circle cx="200" cy="490" r="65" fill="#ffb703" opacity="0.5"/>
+          <!-- Море -->
+          <rect x="0" y="500" width="400" height="170" fill="#0077b6" opacity="0.7"/>
+          <path d="M40 530 Q120 520 200 530 T360 530" stroke="#90e0ef" stroke-width="3" fill="none" opacity="0.5"/>
+          <path d="M20 570 Q110 560 210 570 T380 570" stroke="#90e0ef" stroke-width="3" fill="none" opacity="0.4"/>
+          <!-- Берег и природа -->
+          <path d="M0 650 Q200 625 400 650 L400 800 L0 800 Z" fill="#1b4332"/>
+        </svg>`;
+      cardIllus.innerHTML = `
+        <svg width="180" height="66" viewBox="0 0 180 66">
+          <!-- Волны моря на фоне -->
+          <path d="M10 38 Q50 32 90 38 T170 38" stroke="#48cae4" stroke-width="3" fill="none"/>
+          <!-- Мангал -->
+          <rect x="58" y="34" width="64" height="16" rx="3" fill="#343a40" stroke="#adb5bd" stroke-width="1.5"/>
+          <line x1="66" y1="50" x2="62" y2="63" stroke="#adb5bd" stroke-width="3"/>
+          <line x1="114" y1="50" x2="118" y2="63" stroke="#adb5bd" stroke-width="3"/>
+          <!-- Живой огонь -->
+          <path d="M74 34 Q70 18 80 12 Q84 22 90 8 Q98 20 104 13 Q110 22 106 34 Z" fill="#f77f00" style="animation: flickerFire 0.9s infinite ease-in-out; transform-origin: 90px 34px;"/>
+          <path d="M80 34 Q80 22 90 16 Q100 22 100 34 Z" fill="#fcbf49"/>
+        </svg>`;
+      bgScene.classList.add("visible");
+      return "🌊🔥 С наступающим Новым 2027 годом! Пусть этот год станет для тебя таким же тёплым, душевным и согревающим, как вечерний костёр у самого берега моря. Пусть рядом всегда будут близкие люди, на душе царит покой и радость, а каждый день дарит уют, нежность и светлые чудеса! 💛✨";
+    }
+
+    // 4. ЮЛЯ -> Стэйтем + стиль фильма "Один дома"
+    if (/(юл)/.test(clean)) {
+      body.classList.add("theme-yulya");
+      bgScene.innerHTML = `
+        <svg width="100%" height="100%" viewBox="0 0 400 800" preserveAspectRatio="xMidYMid slice">
+          <!-- Новогодняя гирлянда сверху -->
+          <path d="M0 35 Q100 75 200 35 T400 35" stroke="#2d6a4f" stroke-width="6" fill="none"/>
+          <circle cx="50" cy="52" r="6" fill="#ffd166"/>
+          <circle cx="110" cy="54" r="6" fill="#ef233c"/>
+          <circle cx="170" cy="42" r="6" fill="#06d6a0"/>
+          <circle cx="240" cy="50" r="6" fill="#ffd166"/>
+          <circle cx="310" cy="54" r="6" fill="#ef233c"/>
+          <circle cx="360" cy="43" r="6" fill="#06d6a0"/>
+          <!-- Уютный камин снизу -->
+          <rect x="70" y="610" width="260" height="190" rx="8" fill="#5c1a1b" stroke="#ffd166" stroke-width="2"/>
+          <rect x="125" y="660" width="150" height="140" rx="75" fill="#1a0505"/>
+          <path d="M165 800 Q165 730 200 705 Q235 730 235 800 Z" fill="#f77f00" style="animation: flickerFire 1s infinite ease-in-out; transform-origin: 200px 800px;"/>
+          <path d="M180 800 Q180 750 200 730 Q220 750 220 800 Z" fill="#ffd166"/>
+        </svg>`;
+      cardIllus.innerHTML = `
+        <svg width="190" height="62" viewBox="0 0 190 62">
+          <!-- Мини-камин и носочки в стиле "Один дома" -->
+          <rect x="45" y="14" width="100" height="44" rx="4" fill="#7f1d1d" stroke="#ffd166" stroke-width="2"/>
+          <rect x="72" y="28" width="46" height="30" rx="22" fill="#1c0505"/>
+          <path d="M84 58 Q86 38 95 34 Q104 38 106 58 Z" fill="#f77f00"/>
+          <!-- Носочки для подарков -->
+          <path d="M56 16 L56 28 L64 28 L64 24 L60 24 L60 16 Z" fill="#2d6a4f" stroke="#fff" stroke-width="1"/>
+          <path d="M126 16 L126 28 L134 28 L134 24 L130 24 L130 16 Z" fill="#ef233c" stroke="#fff" stroke-width="1"/>
+        </svg>`;
+      bgScene.classList.add("visible");
+      return "🐺 Запомни, а то забудешь: «Если год начинается красиво — значит, он твой. Главное — не тормозить на поворотах, а красиво входить в 2027-й» © Джейсон Стэйтем. А если серьёзно: пусть в новом году у тебя дома всегда будет так же тепло, уютно и волшебно, как в любимом новогоднем кино, и пусть сбудутся самые нежные мечты! 💖🥂";
+    }
+
+    // 5. ИРА -> Официальный деловой стиль (поздравление директора)
+    if (/(ир)/.test(clean)) {
+      body.classList.add("theme-ira");
+      bgScene.innerHTML = `
+        <svg width="100%" height="100%" viewBox="0 0 400 800" preserveAspectRatio="xMidYMid slice">
+          <!-- Деловой силуэт небоскрёбов и золотые линии -->
+          <rect x="20" y="480" width="65" height="320" fill="#1e293b" stroke="#334155"/>
+          <rect x="100" y="420" width="80" height="380" fill="#0f172a" stroke="#475569"/>
+          <rect x="200" y="450" width="75" height="350" fill="#1e293b" stroke="#334155"/>
+          <rect x="295" y="390" width="85" height="410" fill="#0f172a" stroke="#475569"/>
+          <line x1="0" y1="120" x2="400" y2="60" stroke="#ffd166" stroke-width="1" opacity="0.25"/>
+          <line x1="0" y1="700" x2="400" y2="640" stroke="#ffd166" stroke-width="1" opacity="0.25"/>
+        </svg>`;
+      cardIllus.innerHTML = `
+        <svg width="160" height="56" viewBox="0 0 160 56">
+          <!-- Деловой символ: дипломат / золотая печать успеха -->
+          <rect x="52" y="16" width="56" height="34" rx="5" fill="#1e293b" stroke="#ffd166" stroke-width="2"/>
+          <path d="M70 16 L70 10 L90 10 L90 16" fill="none" stroke="#ffd166" stroke-width="2.5"/>
+          <line x1="52" y1="30" x2="108" y2="30" stroke="#ffd166" stroke-width="1.5"/>
+          <rect x="76" y="27" width="8" height="7" rx="1" fill="#ffd166"/>
+        </svg>`;
+      bgScene.classList.add("visible");
+      return "📋 Уважаемая Ирина! От лица руководства выражаю Вам искреннюю благодарность за блестящие результаты и высокий профессионализм по итогам 2026 года. В наступающем 2027 году желаю Вам стратегических побед, стабильного роста благополучия, реализации самых амбициозных проектов и безупречного баланса между карьерой и личным счастьем! С уважением, Генеральный директор 👔🥂";
+    }
+
+    // 6. ЛЮБОЕ ДРУГОЕ ИМЯ -> Фон сердечки + тёплое поздравление
+    body.classList.add("theme-default");
+    let heartsHtml = "";
+    for (let i = 0; i < 18; i++) {
+      const left = Math.floor((i * 100) / 18 + (i % 3) * 2);
+      const duration = 6 + (i % 5) * 1.4;
+      const delay = (i % 6) * 0.8;
+      const size = 18 + (i % 4) * 6;
+      heartsHtml += `<div class="floating-heart" style="left:${left}%; animation-duration:${duration}s; animation-delay:${delay}s; font-size:${size}px;">❤️</div>`;
+    }
+    bgScene.innerHTML = heartsHtml;
+    cardIllus.innerHTML = `<div style="font-size: 34px; line-height: 1.1; filter: drop-shadow(0 0 10px rgba(255,77,109,0.7));">💖🥂💖</div>`;
+    bgScene.classList.add("visible");
+
+    return defaultWishes[getMathRandomInt(defaultWishes.length)];
+  }
+
   let participantName = "";
   let generatedBallNumbers = [];
   let userInteractionSeed = Date.now();
+  let spinCounter = 0;
   let lototronAnimId = null;
 
   window.addEventListener("pointerdown", (e) => {
     userInteractionSeed = (userInteractionSeed * 31 + Math.floor(e.clientX * 100 + e.clientY + performance.now())) >>> 0;
   });
 
-  function getTrueRandomInt(max) {
+  function getMathRandomInt(max) {
+    spinCounter = (spinCounter + 1) >>> 0;
     let cryptoVal = 0;
     if (window.crypto && window.crypto.getRandomValues) {
       const arr = new Uint32Array(2);
@@ -489,9 +793,14 @@
     } else {
       cryptoVal = Math.floor(Math.random() * 0xFFFFFFFF);
     }
-    const timeVal = Math.floor(performance.now() * 1000) ^ Date.now();
-    const combined = (cryptoVal ^ timeVal ^ userInteractionSeed) >>> 0;
-    return combined % max;
+
+    let seed = (cryptoVal ^ Date.now() ^ Math.floor(performance.now() * 1000) ^ userInteractionSeed ^ (spinCounter * 2654435761)) >>> 0;
+    seed += 0x6D2B79F5;
+    let t = Math.imul(seed ^ (seed >>> 15), 1 | seed);
+    t ^= t + Math.imul(t ^ (t >>> 7), 61 | t);
+    const uniformFloat = ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+
+    return Math.floor(uniformFloat * max);
   }
 
   function showScreen(screenId) {
@@ -502,7 +811,7 @@
   function generateUniqueBallNumbers(count) {
     const nums = new Set();
     while (nums.size < count) {
-      nums.add(10 + getTrueRandomInt(90));
+      nums.add(10 + getMathRandomInt(90));
     }
     return Array.from(nums);
   }
@@ -580,10 +889,11 @@
       showScreen("screen-3");
       startLototronPhysics();
 
-      const winningPrizeIndex = getTrueRandomInt(realPrizeNames.length);
+      const winningPrizeIndex = getMathRandomInt(realPrizeNames.length);
       const wonPrize = realPrizeNames[winningPrizeIndex];
-      const luckyBallNum = generatedBallNumbers[getTrueRandomInt(generatedBallNumbers.length)];
-      const participantTicket = `#2027-${luckyBallNum}`;
+      const luckyBallNum = generatedBallNumbers[getMathRandomInt(generatedBallNumbers.length)];
+      const randomUniqueCode = 1000 + getMathRandomInt(9000);
+      const participantTicket = `#2027-${randomUniqueCode}`;
 
       setTimeout(() => {
         document.getElementById("zoom-ball-num").textContent = `№ ${luckyBallNum}`;
@@ -597,8 +907,19 @@
       setTimeout(() => {
         stopLototronPhysics();
         document.getElementById("ticket-number").textContent = `Номер участницы: ${participantTicket}`;
-        document.getElementById("result-label").textContent = `${participantName}, твой подарок:`;
+        
+        const labelEl = document.getElementById("result-label");
+        labelEl.innerHTML = "";
+        const strongName = document.createElement("strong");
+        strongName.textContent = participantName;
+        labelEl.appendChild(strongName);
+        labelEl.appendChild(document.createTextNode(", твой подарок:"));
+
         document.getElementById("result-text").textContent = wonPrize;
+        
+        // Применяем тематический фон, персонажей и поздравление по имени
+        const personalWish = applyPersonalizedTheme(participantName);
+        document.getElementById("result-wish").textContent = personalWish;
 
         showScreen("screen-4");
         launchConfetti();
@@ -722,6 +1043,10 @@
 
   function resetForTest() {
     stopLototronPhysics();
+    document.body.className = "";
+    const bgScene = document.getElementById("theme-scene");
+    bgScene.classList.remove("visible");
+    bgScene.innerHTML = "";
     showScreen("screen-1");
   }
 
@@ -802,32 +1127,4 @@
     }
     cCtx.clearRect(0, 0, confettiCanvas.width, confettiCanvas.height);
     
-    for (let i = confettiPieces.length - 1; i >= 0; i--) {
-      let p = confettiPieces[i];
-      p.x += p.vx;
-      p.y += p.vy;
-      p.vy += 0.35;
-      p.rotation += p.vRot;
-
-      cCtx.save();
-      cCtx.translate(p.x, p.y);
-      cCtx.rotate((p.rotation * Math.PI) / 180);
-      cCtx.fillStyle = p.color;
-      cCtx.fillRect(-p.size / 2, -p.size / 2, p.size, p.size * 0.6);
-      cCtx.restore();
-
-      if (p.y > confettiCanvas.height) {
-        confettiPieces.splice(i, 1);
-      }
-    }
-    requestAnimationFrame(animateConfetti);
-  }
-
-  window.addEventListener("resize", resizeCanvases);
-  resizeCanvases();
-  initSnow();
-  animateSnow();
-</script>
-
-</body>
-</html>
+    for
