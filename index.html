@@ -1,417 +1,3 @@
-<!DOCTYPE html>
-<html lang="ru">
-<head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-<title>С наступающим Новым 2027 годом! 🎄</title>
-<style>
-  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
-  body {
-    margin: 0; padding: 15px;
-    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-    background: radial-gradient(circle at top, #1b4332 0%, #081c15 65%, #040d0a 100%);
-    color: #fff; display: flex; flex-direction: column; align-items: center; justify-content: center;
-    min-height: 100vh; overflow-x: hidden; text-align: center; position: relative; transition: background 0.8s ease;
-  }
-  body.theme-nastya { background: radial-gradient(circle at 50% 20%, #240046 0%, #10002b 55%, #030014 100%); }
-  body.theme-dasha { background: linear-gradient(180deg, #3c1642 0%, #7b2cbf 35%, #e07a5f 70%, #1d3557 100%); }
-  body.theme-anya { background: linear-gradient(180deg, #0f4c5c 0%, #1b6ca8 40%, #e36414 75%, #2b190e 100%); }
-  body.theme-yulya { background: radial-gradient(circle at top, #7f1d1d 0%, #450a0a 55%, #1c0505 100%); }
-  body.theme-ira { background: linear-gradient(135deg, #0f172a 0%, #1e293b 50%, #090d16 100%); }
-  body.theme-default { background: radial-gradient(circle at top, #590d22 0%, #2b0610 65%, #120206 100%); }
-
-  #theme-scene { position: fixed; inset: 0; z-index: 2; pointer-events: none; overflow: hidden; opacity: 0; transition: opacity 0.8s ease; }
-  #theme-scene.visible { opacity: 1; }
-  #snow-canvas, #confetti-canvas { position: fixed; top: 0; left: 0; width: 100%; height: 100%; pointer-events: none; }
-  #snow-canvas { z-index: 3; }
-  #confetti-canvas { z-index: 40; }
-
-  .screen {
-    position: relative; z-index: 10; display: none; flex-direction: column; align-items: center; justify-content: center;
-    width: 100%; max-width: 420px; animation: screenFadeIn 0.45s ease forwards;
-  }
-  .screen.active { display: flex; }
-  @keyframes screenFadeIn { from { opacity: 0; transform: translateY(14px) scale(0.98); } to { opacity: 1; transform: translateY(0) scale(1); } }
-
-  h1 { margin: 0 0 12px; font-size: 27px; line-height: 1.25; color: #ffd166; text-shadow: 0 2px 14px rgba(255, 209, 102, 0.45); }
-  h2 { margin: 0 0 6px; font-size: 22px; line-height: 1.25; color: #ffd166; text-shadow: 0 2px 10px rgba(255, 209, 102, 0.4); }
-  p.subtitle { margin: 0 0 16px; font-size: 14px; line-height: 1.4; color: #d8f3dc; opacity: 0.95; max-width: 340px; }
-
-  .countdown {
-    display: inline-block; margin-bottom: 14px; padding: 6px 14px; border-radius: 20px;
-    background: rgba(255, 209, 102, 0.14); border: 1px dashed rgba(255, 209, 102, 0.6);
-    font-size: 12.5px; font-weight: 700; color: #ffd166; letter-spacing: 0.3px;
-  }
-
-  .welcome-card {
-    width: 100%; padding: 28px 22px; border-radius: 22px; background: rgba(255, 255, 255, 0.08);
-    backdrop-filter: blur(10px); border: 1px solid rgba(255, 209, 102, 0.4); box-shadow: 0 10px 30px rgba(0, 0, 0, 0.4);
-    display: flex; flex-direction: column; align-items: center;
-  }
-  .input-group { width: 100%; margin-bottom: 18px; }
-  input#userName {
-    width: 100%; padding: 15px 16px; font-size: 16px; border-radius: 14px; border: 2px solid #ffd166;
-    background: rgba(255, 255, 255, 0.12); color: #fff; text-align: center; outline: none; transition: background 0.2s;
-  }
-  input#userName::placeholder { color: rgba(255, 255, 255, 0.65); }
-  input#userName:focus { background: rgba(255, 255, 255, 0.2); }
-
-  button.primary-btn {
-    padding: 15px 38px; font-size: 17px; font-weight: 700; letter-spacing: 0.5px; color: #fff;
-    background: linear-gradient(180deg, #ef233c 0%, #b5172c 100%); border: 2px solid #ffd166; border-radius: 50px;
-    cursor: pointer; box-shadow: 0 6px 20px rgba(217, 4, 41, 0.5); transition: transform 0.15s, opacity 0.2s;
-  }
-  button.primary-btn:active:not(:disabled) { transform: scale(0.96); }
-  button.primary-btn:disabled { opacity: 0.5; cursor: not-allowed; }
-
-  button.secondary-btn {
-    padding: 13px 30px; font-size: 15.5px; font-weight: 700; letter-spacing: 0.4px; color: #ffd166;
-    background: rgba(255, 209, 102, 0.12); border: 2px solid #ffd166; border-radius: 50px;
-    cursor: pointer; transition: transform 0.15s, background 0.2s;
-  }
-  button.secondary-btn:active:not(:disabled) { transform: scale(0.96); background: rgba(255, 209, 102, 0.22); }
-  button.secondary-btn:disabled { opacity: 0.45; cursor: not-allowed; }
-
-  #error-msg { margin-top: 10px; font-size: 13px; color: #ffd166; min-height: 18px; }
-
-  .mode-choice { width: 100%; display: flex; flex-direction: column; gap: 14px; }
-  .mode-card {
-    display: flex; flex-direction: column; align-items: flex-start; gap: 4px;
-    padding: 18px 18px; border-radius: 18px; cursor: pointer; text-align: left;
-    background: rgba(255, 255, 255, 0.08); border: 2px solid rgba(255, 209, 102, 0.4);
-    transition: transform 0.15s, background 0.2s, border-color 0.2s;
-  }
-  .mode-card:active { transform: scale(0.97); background: rgba(255, 209, 102, 0.14); border-color: #ffd166; }
-  .mode-card .mode-title { font-size: 18px; font-weight: 800; color: #fff; }
-  .mode-card .mode-desc { font-size: 13px; color: #d8f3dc; opacity: 0.9; line-height: 1.35; }
-
-  .prize-list { width: 100%; display: flex; flex-direction: column; gap: 8px; margin-bottom: 20px; }
-  .prize-row {
-    display: flex; align-items: center; justify-content: space-between; padding: 10px 14px; border-radius: 14px;
-    background: rgba(255, 255, 255, 0.09); border: 1px solid rgba(255, 209, 102, 0.35); backdrop-filter: blur(6px);
-    opacity: 0; transform: translateX(-25px); transition: all 0.4s cubic-bezier(0.22, 1, 0.36, 1);
-  }
-  .prize-row.visible { opacity: 1; transform: translateX(0); }
-  .prize-row.morph-to-ball {
-    transform: scale(0.15) translateY(80px); opacity: 0; border-radius: 50px; background: #ffd166;
-    transition: all 0.55s cubic-bezier(0.55, 0.055, 0.675, 0.19);
-  }
-  .prize-name { font-size: 15px; font-weight: 600; color: #ffffff; text-align: left; padding-right: 8px; }
-  .ball-badge {
-    min-width: 46px; height: 32px; padding: 0 10px; border-radius: 16px;
-    background: radial-gradient(circle at 30% 30%, #ffd166, #b5830d); color: #1b1b1b;
-    font-size: 14px; font-weight: 800; display: flex; align-items: center; justify-content: center;
-    box-shadow: 0 2px 8px rgba(0,0,0,0.4); flex-shrink: 0;
-  }
-
-  .boxes-grid { width: 100%; display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin-bottom: 16px; }
-  .gift-box {
-    position: relative; aspect-ratio: 1 / 1.12; border-radius: 16px; cursor: pointer;
-    background: linear-gradient(180deg, #ef233c 0%, #9d0f24 100%);
-    border: 2px solid #ffd166; display: flex; flex-direction: column; align-items: center; justify-content: center;
-    box-shadow: 0 6px 18px rgba(0, 0, 0, 0.5); transition: transform 0.18s, box-shadow 0.2s;
-    user-select: none;
-  }
-  .gift-box::before, .gift-box::after { content: ''; position: absolute; background: #ffd166; }
-  .gift-box::before { width: 12px; top: 0; bottom: 0; left: 50%; transform: translateX(-50%); opacity: 0.85; }
-  .gift-box::after { height: 12px; left: 0; right: 0; top: 50%; transform: translateY(-50%); opacity: 0.85; }
-  .gift-box .box-emoji { font-size: 34px; filter: drop-shadow(0 2px 4px rgba(0,0,0,0.5)); }
-  .gift-box .box-num { font-size: 12px; font-weight: 800; color: #fff; margin-top: 6px; letter-spacing: 0.5px; }
-  .gift-box:active { transform: scale(0.95); }
-  .gift-box.opened { pointer-events: none; opacity: 0.35; transform: scale(0.9); }
-  .gift-box.chosen {
-    pointer-events: none; transform: scale(1.04);
-    box-shadow: 0 0 0 3px #ffd166, 0 0 30px rgba(255, 209, 102, 0.8);
-    animation: chosenPulse 0.9s ease-in-out infinite alternate;
-  }
-  @keyframes chosenPulse { from { box-shadow: 0 0 0 3px #ffd166, 0 0 20px rgba(255,209,102,0.6); } to { box-shadow: 0 0 0 4px #fff3b0, 0 0 40px rgba(255,209,102,0.95); } }
-
-  .magic-loading-text {
-    font-size: 21px; font-weight: 800; color: #ffd166; text-shadow: 0 0 15px rgba(255, 209, 102, 0.75);
-    margin: 6px 0 14px; letter-spacing: 0.4px; animation: magicBlink 0.85s infinite alternate ease-in-out;
-  }
-  .magic-loading-text.done { animation: none; opacity: 1; transform: scale(1); }
-  @keyframes magicBlink { 0% { opacity: 0.25; transform: scale(0.97); } 100% { opacity: 1; transform: scale(1.03); } }
-
-  .lototron-container {
-    position: relative; width: min(88vw, 350px); height: min(88vw, 350px); margin: 4px auto 12px;
-    display: flex; align-items: center; justify-content: center;
-  }
-  .lototron-globe {
-    position: relative; width: 100%; height: 100%; border-radius: 50%; border: 6px solid #ffd166;
-    background: radial-gradient(circle at 30% 25%, rgba(255, 255, 255, 0.22) 0%, rgba(255, 255, 255, 0.05) 55%, rgba(0, 0, 0, 0.45) 100%);
-    box-shadow: 0 0 40px rgba(255, 209, 102, 0.35), inset 0 0 30px rgba(255, 255, 255, 0.2); overflow: hidden;
-  }
-  .lototron-globe::after {
-    content: ''; position: absolute; top: 12px; left: 18%; width: 35%; height: 18%; border-radius: 50%;
-    background: linear-gradient(180deg, rgba(255,255,255,0.45), rgba(255,255,255,0)); transform: rotate(-25deg); pointer-events: none;
-  }
-  canvas#lototron-canvas { width: 100%; height: 100%; display: block; }
-
-  .wheel-wrapper {
-    position: relative; width: min(90vw, 365px); height: min(90vw, 365px); margin: 6px auto 10px;
-    border-radius: 50%; padding: 10px; background: linear-gradient(145deg, #ffd166, #b5830d);
-    box-shadow: 0 0 38px rgba(255, 209, 102, 0.4), inset 0 0 12px rgba(0,0,0,0.5);
-  }
-  .pointer {
-    position: absolute; top: -18px; left: 50%; transform: translateX(-50%); width: 0; height: 0;
-    border-left: 17px solid transparent; border-right: 17px solid transparent; border-top: 36px solid #d90429;
-    filter: drop-shadow(0 3px 6px rgba(0,0,0,0.65)); z-index: 15;
-  }
-  .pointer::after {
-    content: ''; position: absolute; top: -38px; left: -5px; width: 10px; height: 10px; background: #ffd166; border-radius: 50%;
-  }
-  .center-pin {
-    position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); width: 48px; height: 48px;
-    background: radial-gradient(circle, #fff3b0, #e09f3e); border: 3px solid #9e2a2b; border-radius: 50%;
-    z-index: 10; box-shadow: 0 2px 10px rgba(0,0,0,0.55); display: flex; align-items: center; justify-content: center; font-size: 22px;
-  }
-  canvas#wonder-wheel { width: 100%; height: 100%; border-radius: 50%; display: block; }
-
-  .winning-ball-zoom {
-    position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%) scale(0.1); width: 96%;
-    padding: 22px 16px; border-radius: 26px; background: radial-gradient(circle at top, #2b2d42 0%, #141622 100%);
-    border: 3px solid #ffd166; box-shadow: 0 0 45px rgba(0, 0, 0, 0.92), 0 0 25px rgba(255, 209, 102, 0.5);
-    z-index: 25; opacity: 0; pointer-events: none;
-    transition: transform 0.6s cubic-bezier(0.175, 0.885, 0.32, 1.275), opacity 0.35s ease;
-    display: flex; flex-direction: column; align-items: center;
-  }
-  .winning-ball-zoom.real-win {
-    background: radial-gradient(circle at top, #d90429 0%, #6b0f1a 100%);
-    box-shadow: 0 0 45px rgba(0, 0, 0, 0.92), 0 0 35px rgba(255, 209, 102, 0.75);
-  }
-  .winning-ball-zoom.show { opacity: 1; transform: translate(-50%, -50%) scale(1.03); pointer-events: auto; }
-  .zoom-ball-circle {
-    width: 72px; height: 72px; border-radius: 50%;
-    background: radial-gradient(circle at 30% 30%, #fff3b0, #ffd166 55%, #b5830d 100%);
-    color: #1b1b1b; font-size: 22px; font-weight: 900; display: flex; align-items: center; justify-content: center;
-    box-shadow: 0 4px 15px rgba(0,0,0,0.5); margin-bottom: 10px; border: 2px solid #fff;
-  }
-  .zoom-tag { font-size: 13px; font-weight: 800; text-transform: uppercase; letter-spacing: 0.7px; color: #ffd166; margin-bottom: 6px; line-height: 1.3; }
-  .zoom-title { font-size: 20px; font-weight: 800; color: #ffffff; line-height: 1.25; text-shadow: 0 2px 6px rgba(0,0,0,0.5); }
-  .zoom-actions { display: flex; flex-direction: column; gap: 10px; width: 100%; margin-top: 16px; }
-  .zoom-actions button { width: 100%; }
-  #go-wheel-btn { padding: 13px 20px; font-size: 16px; }
-  #take-prize-btn { padding: 13px 20px; font-size: 16px; }
-
-  .attempts-pill {
-    display: inline-flex; align-items: center; gap: 8px; margin: 0 0 6px; padding: 6px 16px; border-radius: 20px;
-    background: rgba(255, 209, 102, 0.16); border: 1px solid rgba(255, 209, 102, 0.6);
-    font-size: 13.5px; font-weight: 800; color: #ffd166;
-  }
-  .attempts-dots { display: inline-flex; gap: 5px; }
-  .attempts-dots span { width: 10px; height: 10px; border-radius: 50%; background: #ffd166; box-shadow: 0 0 8px rgba(255,209,102,0.8); }
-  .attempts-dots span.used { background: rgba(255, 209, 102, 0.25); box-shadow: none; }
-
-  .result-card {
-    width: 100%; padding: 20px 16px; border-radius: 22px; background: rgba(15, 18, 25, 0.62);
-    backdrop-filter: blur(12px); border: 1.5px solid rgba(255, 209, 102, 0.65); box-shadow: 0 12px 35px rgba(0, 0, 0, 0.55);
-    display: flex; flex-direction: column; align-items: center; text-align: center;
-  }
-  .card-illustration { width: 100%; margin-bottom: 10px; display: flex; justify-content: center; align-items: center; gap: 14px; font-size: 36px; }
-  .hero-float { display: inline-block; animation: floatHero 2.6s infinite ease-in-out; }
-  .hero-float:nth-child(2) { animation-delay: 0.4s; }
-  .hero-float:nth-child(3) { animation-delay: 0.8s; }
-  @keyframes floatHero { 0%, 100% { transform: translateY(0px) rotate(-3deg); } 50% { transform: translateY(-7px) rotate(3deg); } }
-
-  .ticket-badge {
-    display: inline-block; margin-bottom: 10px; padding: 5px 15px; border-radius: 20px;
-    background: rgba(255, 209, 102, 0.22); border: 1px solid #ffd166; font-size: 13.5px; font-weight: 800; color: #ffd166; letter-spacing: 0.6px;
-    user-select: none;
-  }
-  .participant-counter {
-    display: inline-block; margin-bottom: 10px; padding: 5px 14px; border-radius: 20px;
-    background: rgba(6, 214, 160, 0.14); border: 1px solid rgba(6, 214, 160, 0.55);
-    font-size: 12.5px; font-weight: 700; color: #7cf2cf;
-  }
-  .result-label { font-size: 15.5px; color: #e2e8f0; margin-bottom: 4px; }
-  .result-label strong { color: #ffd166; font-weight: 800; }
-  .result-prize { font-size: 20.5px; font-weight: 800; color: #ffffff; line-height: 1.25; margin-bottom: 12px; text-shadow: 0 2px 8px rgba(0,0,0,0.5); }
-  .result-wish {
-    font-size: 13px; color: #f8fafc; background: rgba(255, 255, 255, 0.08); border: 1px solid rgba(255, 255, 255, 0.16);
-    border-radius: 14px; padding: 11px 12px; line-height: 1.42; margin-bottom: 12px; width: 100%;
-  }
-
-  .share-title { font-size: 13px; font-weight: 800; color: #ffd166; margin-bottom: 8px; letter-spacing: 0.4px; }
-  .share-row { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; width: 100%; margin-bottom: 8px; }
-  .share-btn {
-    display: flex; align-items: center; justify-content: center; gap: 6px;
-    padding: 11px 8px; border-radius: 12px; font-size: 13.5px; font-weight: 800; cursor: pointer;
-    border: 1.5px solid rgba(255, 209, 102, 0.6); background: rgba(255, 255, 255, 0.08); color: #fff;
-    transition: transform 0.15s, background 0.2s;
-  }
-  .share-btn:active { transform: scale(0.96); background: rgba(255, 255, 255, 0.16); }
-  .share-btn.wa { background: linear-gradient(180deg, #25d366 0%, #128c4a 100%); border-color: #25d366; }
-  .share-btn.tg { background: linear-gradient(180deg, #37aee2 0%, #1e7fb8 100%); border-color: #37aee2; }
-  .share-btn.copy { grid-column: span 2; background: rgba(255, 209, 102, 0.16); border-color: #ffd166; color: #ffd166; }
-
-  .result-screenshot {
-    width: 100%; font-size: 12.5px; font-weight: 600; color: #ffd166; background: rgba(217, 4, 41, 0.35);
-    border: 1px solid rgba(255, 209, 102, 0.4); padding: 9px 8px; border-radius: 12px; margin: 10px 0 9px; line-height: 1.38; text-align: center;
-  }
-  .result-save-num { font-size: 13px; font-weight: 700; color: #ffffff; margin-bottom: 7px; line-height: 1.3; }
-  .result-draw-date {
-    font-size: 12px; font-weight: 700; color: #ffd166; background: rgba(255, 209, 102, 0.15);
-    padding: 6px 13px; border-radius: 20px; border: 1px dashed rgba(255, 209, 102, 0.6);
-  }
-
-  @keyframes floatBgItem {
-    0% { transform: translateY(105vh) scale(0.75); opacity: 0; }
-    20% { opacity: 0.75; }
-    80% { opacity: 0.75; }
-    100% { transform: translateY(-10vh) scale(1.1); opacity: 0; }
-  }
-  .bg-floater { position: absolute; bottom: -40px; animation: floatBgItem linear infinite; filter: drop-shadow(0 0 8px rgba(255, 255, 255, 0.35)); }
-
-  #mute-btn {
-    position: fixed; top: 12px; right: 12px; z-index: 60;
-    width: 44px; height: 44px; border-radius: 50%; border: 1.5px solid rgba(255, 209, 102, 0.6);
-    background: rgba(0, 0, 0, 0.35); color: #ffd166; font-size: 20px; cursor: pointer;
-    display: flex; align-items: center; justify-content: center; backdrop-filter: blur(6px);
-  }
-  #mute-btn:active { transform: scale(0.92); }
-
-  @media (prefers-reduced-motion: reduce) {
-    *, *::before, *::after { animation-duration: 0.001ms !important; animation-iteration-count: 1 !important; transition-duration: 0.001ms !important; }
-    #snow-canvas, #confetti-canvas { display: none !important; }
-    .bg-floater { display: none !important; }
-  }
-</style>
-</head>
-<body>
-
-  <div id="theme-scene"></div>
-  <canvas id="snow-canvas"></canvas>
-  <canvas id="confetti-canvas"></canvas>
-  <button id="mute-btn" title="Звук" aria-label="Переключить звук">🔊</button>
-
-  <!-- ЭКРАН 1 -->
-  <div id="screen-1" class="screen active">
-    <div class="welcome-card">
-      <h1>✨ С наступающим<br>Новым 2027 годом! ✨</h1>
-      <div class="countdown" id="countdown-1">До Нового года по Москве: …</div>
-      <p class="subtitle">Милая леди, введи своё имя — пусть новогоднее чудо выберет для тебя особенный сюрприз ✨</p>
-      <div class="input-group">
-        <input type="text" id="userName" placeholder="Введи своё имя" autocomplete="off" onkeydown="if(event.key==='Enter') window.goToModeChoice()">
-      </div>
-      <button id="continueBtn" class="primary-btn" onclick="window.goToModeChoice()">Продолжить</button>
-      <div id="error-msg"></div>
-    </div>
-  </div>
-
-  <!-- ЭКРАН ВЫБОРА -->
-  <div id="screen-mode" class="screen">
-    <h2 id="mode-title">Как будем выбирать приз?</h2>
-    <p class="subtitle">Выбери, что тебе ближе — довериться шару или самой открыть коробку 🎁</p>
-    <div class="mode-choice">
-      <div class="mode-card" role="button" tabindex="0" onclick="window.chooseMode('ball')">
-        <div class="mode-title">🎱 Пусть выпадет шар</div>
-        <div class="mode-desc">Классический лототрон: шары кружатся, и удача выбирает за тебя.</div>
-      </div>
-      <div class="mode-card" role="button" tabindex="0" onclick="window.chooseMode('box')">
-        <div class="mode-title">🎁 Хочу выбирать коробку</div>
-        <div class="mode-desc">Три подарочные коробки — открой ту, к которой тянется рука.</div>
-      </div>
-    </div>
-  </div>
-
-  <!-- ЭКРАН СПИСКА -->
-  <div id="screen-2" class="screen">
-    <h2 id="greeting-title">Призовой фонд 2027</h2>
-    <p class="subtitle">Каждому подарку присвоен свой счастливый номер шара 🎱</p>
-    <div class="prize-list" id="fake-prize-list"></div>
-    <button id="luckBtn" class="primary-btn" onclick="window.transformToLototron()" disabled>Испытать удачу</button>
-  </div>
-
-  <!-- ЭКРАН КОРОБОК -->
-  <div id="screen-boxes" class="screen">
-    <h2>Выбери свою коробку</h2>
-    <p class="subtitle">Интуиция подскажет верную 🎁</p>
-    <div class="boxes-grid" id="boxes-grid"></div>
-  </div>
-
-  <!-- ЭКРАН ЛОТОТРОНА -->
-  <div id="screen-3" class="screen">
-    <div class="magic-loading-text" id="magic-loading-text">✨ Загрузка волшебства... ✨</div>
-    <div class="lototron-container">
-      <div class="lototron-globe">
-        <canvas id="lototron-canvas" width="600" height="600"></canvas>
-      </div>
-      <div id="winning-ball-zoom" class="winning-ball-zoom">
-        <div class="zoom-ball-circle" id="zoom-ball-num">№ 77</div>
-        <div class="zoom-tag">🎱 Выпал шар:</div>
-        <div class="zoom-title" id="zoom-prize-text"></div>
-        <div class="zoom-actions">
-          <button id="go-wheel-btn" class="primary-btn" onclick="window.goToWheelFromBall()">Крутить барабан 🍀</button>
-        </div>
-      </div>
-    </div>
-  </div>
-
-  <!-- ЭКРАН РЕЗУЛЬТАТА КОРОБКИ -->
-  <div id="screen-box-result" class="screen">
-    <div class="magic-loading-text done" style="margin-bottom: 16px;">🎁 Коробка открыта!</div>
-    <div class="winning-ball-zoom show" style="position: relative; transform: none; top: auto; left: auto; width: 100%;">
-      <div class="zoom-ball-circle" id="box-win-icon">🎁</div>
-      <div class="zoom-tag">✨ Твой шуточный приз:</div>
-      <div class="zoom-title" id="box-prize-text"></div>
-      <div class="zoom-actions">
-        <button class="primary-btn" onclick="window.goToWheelFromBall()">Крутить барабан 🍀</button>
-      </div>
-    </div>
-  </div>
-
-  <!-- ЭКРАН БАРАБАНА -->
-  <div id="screen-4" class="screen">
-    <div class="attempts-pill" id="attempts-pill">
-      <span>Попыток осталось:</span>
-      <span class="attempts-dots" id="attempts-dots"><span></span><span></span></span>
-    </div>
-    <div class="magic-loading-text" id="wheel-loading-text">✨ Загрузка волшебства... ✨</div>
-    <div class="wheel-wrapper">
-      <div class="pointer"></div>
-      <div class="center-pin">🎄</div>
-      <canvas id="wonder-wheel" width="800" height="800"></canvas>
-
-      <div id="wheel-prize-zoom" class="winning-ball-zoom real-win">
-        <div class="zoom-ball-circle" id="wheel-win-icon">🎁</div>
-        <div class="zoom-tag">✨ Загрузка волшебства прошла успешно! ✨</div>
-        <div class="zoom-title" id="wheel-prize-text"></div>
-        <div class="zoom-actions">
-          <button id="take-prize-btn" class="primary-btn" onclick="window.acceptPrize()">Забрать приз 🎁</button>
-          <button id="spin-again-btn" class="secondary-btn" onclick="window.spinWonderWheel()">Крутить ещё 🍀</button>
-        </div>
-      </div>
-    </div>
-  </div>
-
-  <!-- ЭКРАН ФИНАЛА -->
-  <div id="screen-5" class="screen">
-    <div class="result-card">
-      <div class="card-illustration" id="card-illustration"></div>
-      <div class="ticket-badge" id="ticket-number" onclick="window.handleSecretReset()">Номер участницы: #2027-0000</div>
-      <div class="participant-counter" id="participant-counter">Ты — 142-я участница 🎉</div>
-      <div class="countdown" id="countdown-2">До Нового года по Москве: …</div>
-      <div class="result-label" id="result-label"></div>
-      <div class="result-prize" id="result-text"></div>
-      <div class="result-wish" id="result-wish"></div>
-
-      <div class="share-title">Поделиться результатом</div>
-      <div class="share-row">
-        <button class="share-btn wa" onclick="window.shareWhatsApp()">WhatsApp</button>
-        <button class="share-btn tg" onclick="window.shareTelegram()">Telegram</button>
-        <button class="share-btn copy" id="copy-btn" onclick="window.copyResult()">📋 Скопировать текст</button>
-      </div>
-
-      <div class="result-screenshot">
-        📸 Сделай скриншот этого экрана и отправь тому,<br>
-        кто прислал эту лотерею!
-      </div>
-      <div class="result-save-num">✨ Главное сохрани уникальный номер участника! ✨</div>
-      <div class="result-draw-date">🎄 Уникальный номер участвует в розыгрыше 31 декабря 🎁</div>
-    </div>
-  </div>
-
 <script>
 (function () {
   "use strict";
@@ -462,7 +48,8 @@
     userInteractionSeed: Date.now(),
     spinCounter: 0,
     lototronAnimId: null,
-    wheelSpinning: false
+    wheelSpinning: false,
+    wheelRotation: 0
   };
 
   let storageAvailable = true;
@@ -680,7 +267,6 @@
 
     document.getElementById("result-text").textContent = prize;
 
-    // ВАЖНО: применяем тему один раз, чтобы не дублировать фоновые иконки
     const appliedWish = wishText || applyPersonalizedTheme(name);
     if (wishText) applyPersonalizedTheme(name);
     document.getElementById("result-wish").textContent = appliedWish;
@@ -738,12 +324,12 @@
       state.participantNumber = 0;
       state.wishText = "";
       state.wheelSpinning = false;
+      state.wheelRotation = 0;
       document.getElementById("userName").value = "";
       showScreen("screen-1");
     }
   };
 
-  /* === Экран 1 -> выбор === */
   window.goToModeChoice = function () {
     if (checkAlreadyPlayed()) return;
     const input = document.getElementById("userName");
@@ -770,7 +356,6 @@
     }, 500);
   };
 
-  /* === Выбор способа === */
   window.chooseMode = function (mode) {
     state.mode = mode;
     if (mode === "ball") {
@@ -936,15 +521,31 @@
     state.attemptsLeft = 2;
     state.currentPrize = null;
     state.wheelSpinning = false;
+    state.wheelRotation = 0;
     updateAttemptsUI();
     showScreen("screen-4");
+
+    // Рисуем колесо и сбрасываем трансформацию
+    const wheelCanvas = document.getElementById("wonder-wheel");
+    wheelCanvas.style.transition = "none";
+    wheelCanvas.style.transform = "rotate(0deg)";
     drawWonderWheel(shuffleArray(baseWheelSectors));
-    resetWheelRotation();
+
     const wheelZoom = document.getElementById("wheel-prize-zoom");
     wheelZoom.classList.remove("show");
     const wheelLoadingText = document.getElementById("wheel-loading-text");
     wheelLoadingText.textContent = "✨ Загрузка волшебства... ✨";
     wheelLoadingText.classList.remove("done");
+
+    // Кнопка «Крутить ещё» скрыта до первого спина
+    const spinAgainBtn = document.getElementById("spin-again-btn");
+    if (spinAgainBtn) spinAgainBtn.style.display = "none";
+
+    // Автоматически запускаем прокрутку после короткой паузы,
+    // чтобы пользователь увидел колесо
+    setTimeout(() => {
+      window.spinWonderWheel();
+    }, 350);
   };
 
   function updateAttemptsUI() {
@@ -1010,12 +611,6 @@
     }
   }
 
-  function resetWheelRotation() {
-    const wheelCanvas = document.getElementById("wonder-wheel");
-    wheelCanvas.style.transition = "none";
-    wheelCanvas.style.transform = "rotate(0deg)";
-  }
-
   window.spinWonderWheel = function () {
     if (state.wheelSpinning) return;
     if (state.attemptsLeft <= 0) return;
@@ -1032,12 +627,11 @@
     wheelZoom.classList.remove("show");
     wheelLoadingText.textContent = "✨ Загрузка волшебства... ✨";
     wheelLoadingText.classList.remove("done");
+    if (spinAgainBtn) spinAgainBtn.style.display = "none";
 
+    // Перерисовываем сектора
     const wheelSectors = shuffleArray(baseWheelSectors);
     drawWonderWheel(wheelSectors);
-
-    wheelCanvas.style.transition = "none";
-    wheelCanvas.style.transform = "rotate(0deg)";
 
     const count = wheelSectors.length;
     const winIdx = getRandomInt(count);
@@ -1046,13 +640,26 @@
     const sectorSize = 360 / count;
     const randomOffset = getRandomInt(21) - 10;
     const stopAngle = (360 - (winIdx * sectorSize + sectorSize / 2) + randomOffset + 360) % 360;
-    const totalRotation = 360 * 7 + stopAngle;
 
+    // Накапливаем угол: каждый следующий спин — ещё +7 оборотов от текущего
+    const currentRotation = state.wheelRotation;
+    const extraTurns = 360 * 7;
+    // Приводим stopAngle к нужному положению относительно текущего
+    const baseAngle = ((currentRotation % 360) + 360) % 360;
+    const delta = ((stopAngle - baseAngle) + 360) % 360;
+    const totalRotation = currentRotation + extraTurns + delta;
+    state.wheelRotation = totalRotation;
+
+    // Сбрасываем transition, ставим текущую позицию
+    wheelCanvas.style.transition = "none";
+    wheelCanvas.style.transform = `rotate(${currentRotation}deg)`;
+    // Принудительный reflow
+    void wheelCanvas.offsetWidth;
+
+    // Включаем анимацию и запускаем вращение
     requestAnimationFrame(() => {
-      requestAnimationFrame(() => {
-        wheelCanvas.style.transition = "transform 4.8s cubic-bezier(0.15, 0.85, 0.15, 1)";
-        wheelCanvas.style.transform = `rotate(${totalRotation}deg)`;
-      });
+      wheelCanvas.style.transition = "transform 4.8s cubic-bezier(0.15, 0.85, 0.15, 1)";
+      wheelCanvas.style.transform = `rotate(${totalRotation}deg)`;
     });
 
     setTimeout(() => {
@@ -1087,7 +694,6 @@
       state.participantTicket = `#2027-${1000 + getRandomInt(9000)}`;
       state.participantNumber = 100 + getRandomInt(900);
     }
-    // Тему применяем один раз здесь, чтобы не дёргать spawnBgIcons дважды
     if (!state.wishText) {
       state.wishText = applyPersonalizedTheme(state.participantName);
     } else {
@@ -1260,5 +866,3 @@
   }
 })();
 </script>
-</body>
-</html>
