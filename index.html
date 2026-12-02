@@ -11,7 +11,7 @@
   }
   body {
     margin: 0;
-    padding: 20px;
+    padding: 15px;
     font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
     background: radial-gradient(circle at top, #1b4332 0%, #081c15 65%, #040d0a 100%);
     color: #fff;
@@ -34,7 +34,7 @@
     pointer-events: none;
   }
   #snow-canvas { z-index: 1; }
-  #confetti-canvas { z-index: 20; }
+  #confetti-canvas { z-index: 30; }
 
   /* Управление экранами */
   .screen {
@@ -45,7 +45,7 @@
     align-items: center;
     justify-content: center;
     width: 100%;
-    max-width: 400px;
+    max-width: 420px;
     animation: screenFadeIn 0.45s ease forwards;
   }
   .screen.active {
@@ -58,25 +58,25 @@
 
   h1 {
     margin: 0 0 14px;
-    font-size: 28px;
+    font-size: 27px;
     line-height: 1.25;
     color: #ffd166;
     text-shadow: 0 2px 14px rgba(255, 209, 102, 0.45);
   }
   h2 {
-    margin: 0 0 8px;
-    font-size: 23px;
+    margin: 0 0 6px;
+    font-size: 22px;
     line-height: 1.25;
     color: #ffd166;
     text-shadow: 0 2px 10px rgba(255, 209, 102, 0.4);
   }
   p.subtitle {
-    margin: 0 0 24px;
-    font-size: 15px;
-    line-height: 1.45;
+    margin: 0 0 18px;
+    font-size: 14px;
+    line-height: 1.4;
     color: #d8f3dc;
     opacity: 0.95;
-    max-width: 320px;
+    max-width: 330px;
   }
 
   /* Карточка на 1-м экране */
@@ -129,8 +129,12 @@
     box-shadow: 0 6px 20px rgba(217, 4, 41, 0.5);
     transition: transform 0.15s;
   }
-  button.primary-btn:active {
+  button.primary-btn:active:not(:disabled) {
     transform: scale(0.96);
+  }
+  button.primary-btn:disabled {
+    opacity: 0.7;
+    cursor: not-allowed;
   }
 
   #error-msg {
@@ -140,12 +144,12 @@
     min-height: 18px;
   }
 
-  /* Контейнер рулетки (экраны 2 и 3) */
+  /* Контейнер рулетки (экраны 2 и 3) — увеличен для лучшей читаемости */
   .wheel-wrapper {
     position: relative;
-    width: 320px;
-    height: 320px;
-    margin: 10px auto 24px;
+    width: min(88vw, 355px);
+    height: min(88vw, 355px);
+    margin: 6px auto 20px;
     border-radius: 50%;
     padding: 9px;
     background: linear-gradient(145deg, #ffd166, #b5830d);
@@ -159,16 +163,16 @@
     transform: translateX(-50%);
     width: 0;
     height: 0;
-    border-left: 15px solid transparent;
-    border-right: 15px solid transparent;
-    border-top: 32px solid #d90429;
+    border-left: 16px solid transparent;
+    border-right: 16px solid transparent;
+    border-top: 34px solid #d90429;
     filter: drop-shadow(0 3px 5px rgba(0,0,0,0.6));
     z-index: 15;
   }
   .pointer::after {
     content: '';
     position: absolute;
-    top: -34px;
+    top: -36px;
     left: -5px;
     width: 10px;
     height: 10px;
@@ -203,6 +207,43 @@
 
   #real-wheel {
     transition: transform 5s cubic-bezier(0.15, 0.85, 0.15, 1);
+  }
+
+  /* Всплывающее увеличение выпавшего приза на 3-м экране */
+  .prize-zoom-overlay {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%) scale(0.2);
+    width: 92%;
+    padding: 22px 18px;
+    border-radius: 22px;
+    background: radial-gradient(circle, #b5172c 0%, #6b0f1a 100%);
+    border: 3px solid #ffd166;
+    box-shadow: 0 0 40px rgba(0, 0, 0, 0.85), 0 0 25px rgba(255, 209, 102, 0.6);
+    z-index: 25;
+    opacity: 0;
+    pointer-events: none;
+    transition: transform 0.65s cubic-bezier(0.175, 0.885, 0.32, 1.275), opacity 0.4s ease;
+  }
+  .prize-zoom-overlay.show {
+    opacity: 1;
+    transform: translate(-50%, -50%) scale(1.06);
+  }
+  .zoom-tag {
+    font-size: 13px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    color: #ffd166;
+    margin-bottom: 6px;
+  }
+  .zoom-title {
+    font-size: 21px;
+    font-weight: 800;
+    color: #ffffff;
+    line-height: 1.25;
+    text-shadow: 0 2px 6px rgba(0,0,0,0.5);
   }
 
   .spinning-badge {
@@ -305,7 +346,7 @@
       <div class="input-group">
         <input type="text" id="userName" placeholder="Введи своё имя" autocomplete="off">
       </div>
-      <button class="primary-btn" onclick="goToFakeWheel()">Продолжить</button>
+      <button id="continueBtn" class="primary-btn" onclick="goToFakeWheel()">Продолжить</button>
       <div id="error-msg"></div>
     </div>
   </div>
@@ -318,13 +359,13 @@
     <div class="wheel-wrapper">
       <div class="pointer"></div>
       <div class="center-pin">🎁</div>
-      <canvas id="fake-wheel" class="wheel-canvas" width="640" height="640"></canvas>
+      <canvas id="fake-wheel" class="wheel-canvas" width="800" height="800"></canvas>
     </div>
 
     <button class="primary-btn" onclick="startRealSpin()">Испытать удачу</button>
   </div>
 
-  <!-- ЭКРАН 3: КРУТЯЩАЯСЯ РЕАЛЬНАЯ РУЛЕТКА -->
+  <!-- ЭКРАН 3: КРУТЯЩАЯСЯ РЕАЛЬНАЯ РУЛЕТКА + УВЕЛИЧЕНИЕ ПРИЗА -->
   <div id="screen-3" class="screen">
     <h2>✨ Волшебство начинается! ✨</h2>
     <p class="subtitle">Подарки превращаются в настоящие...</p>
@@ -332,10 +373,16 @@
     <div class="wheel-wrapper">
       <div class="pointer"></div>
       <div class="center-pin">🎄</div>
-      <canvas id="real-wheel" class="wheel-canvas" width="640" height="640"></canvas>
+      <canvas id="real-wheel" class="wheel-canvas" width="800" height="800"></canvas>
+
+      <!-- Увеличивающаяся карточка приза поверх колеса -->
+      <div id="prize-zoom" class="prize-zoom-overlay">
+        <div class="zoom-tag">🎉 Твой подарок! 🎉</div>
+        <div class="zoom-title" id="zoom-prize-text"></div>
+      </div>
     </div>
 
-    <div class="spinning-badge">Определяем твой подарок...</div>
+    <div class="spinning-badge" id="spin-status-badge">Определяем твой подарок...</div>
   </div>
 
   <!-- ЭКРАН 4: РЕЗУЛЬТАТ И НОМЕР УЧАСТНИЦЫ -->
@@ -355,40 +402,38 @@
   </div>
 
 <script>
-  // 1. ФЕЙКОВЫЕ ПРИЗЫ (Экран 2)
+  // 1. ФЕЙКОВЫЕ ПРИЗЫ (Экран 2 — крупные и читаемые)
   const fakePrizes = [
     { lines: ["Коробок", "спичек 🔥"], color: "#9e2a2b" },
-    { lines: ["Рулетка", "строительная 📏"], color: "#1b4332" },
-    { lines: ["Дождевик", "одноразовый ☔"], color: "#c8961e" },
-    { lines: ["Наклейка", "на холодильник"], color: "#2d6a4f" },
+    { lines: ["Рулетка", "строительная"], color: "#1b4332" },
+    { lines: ["Дождевик", "одноразовый"], color: "#b5830d" },
+    { lines: ["Наклейка", "на окно"], color: "#2d6a4f" },
     { lines: ["Рулон", "скотча 📦"], color: "#7f1d1d" },
-    { lines: ["Календарик", "за 2019 год 📅"], color: "#14532d" },
-    { lines: ["Канцелярская", "скрепка 📎"], color: "#b45309" },
-    { lines: ["Пакет-майка", "из супермаркета"], color: "#581c87" }
+    { lines: ["Календарь", "Майя 🗿"], color: "#14532d" },
+    { lines: ["Скрепка", "офисная 📎"], color: "#b45309" },
+    { lines: ["Пакет", "из магазина"], color: "#581c87" }
   ];
 
-  // 2. РЕАЛЬНЫЕ ПРИЗЫ (Экран 3 и 4)
+  // 2. РЕАЛЬНЫЕ ПРИЗЫ (Экран 3 и 4 — крупные и читаемые)
   const realPrizes = [
-    { fullName: "Настольная игра для вечеринок", lines: ["Настольная игра", "для вечеринок"], color: "#9e2a2b" },
+    { fullName: "Настольная игра для вечеринок", lines: ["Настольная", "игра 🎲"], color: "#9e2a2b" },
     { fullName: "Настоящие деньги", lines: ["Настоящие", "деньги 💵"], color: "#1b4332" },
-    { fullName: "Бутылочка Moët", lines: ["Бутылочка", "Moët 🥂"], color: "#c8961e" },
+    { fullName: "Бутылочка Moët", lines: ["Бутылочка", "Moët 🥂"], color: "#b5830d" },
     { fullName: "Сертификат на WB", lines: ["Сертификат", "на WB 🛍️"], color: "#2d6a4f" },
     { fullName: "Бутылочка Виски", lines: ["Бутылочка", "Виски 🥃"], color: "#7f1d1d" },
     { fullName: "Проектор звездное небо", lines: ["Проектор", "звездное небо"], color: "#14532d" },
     { fullName: "Секретный подарок", lines: ["Секретный", "подарок 🎁"], color: "#b45309" },
-    { fullName: "Твой депозит в караоке компенсирует Дед Мороз", lines: ["Депозит в караоке", "компенсирует", "Дед Мороз 🎤"], color: "#581c87" }
+    { fullName: "Твой депозит в караоке компенсирует Дед Мороз", lines: ["Депозит", "в караоке 🎤"], color: "#581c87" }
   ];
 
   let participantName = "";
   let currentRotation = 0;
 
-  // Переключение экранов
   function showScreen(screenId) {
     document.querySelectorAll(".screen").forEach(el => el.classList.remove("active"));
     document.getElementById(screenId).classList.add("active");
   }
 
-  // Криптографически случайное целое число
   function getSecureRandomInt(max) {
     if (window.crypto && window.crypto.getRandomValues) {
       const array = new Uint32Array(1);
@@ -398,17 +443,17 @@
     return Math.floor(Math.random() * max);
   }
 
-  // Отрисовка любого колеса на переданном canvas
+  // Отрисовка колеса в высоком разрешении (800x800) с крупным шрифтом
   function drawWheelOnCanvas(canvasId, prizeList) {
     const canvas = document.getElementById(canvasId);
     const ctx = canvas.getContext("2d");
     const numPrizes = prizeList.length;
     const arc = (2 * Math.PI) / numPrizes;
-    const center = 320;
-    const radius = 320;
+    const center = 400;
+    const radius = 400;
     const startOffset = -Math.PI / 2;
 
-    ctx.clearRect(0, 0, 640, 640);
+    ctx.clearRect(0, 0, 800, 800);
 
     for (let i = 0; i < numPrizes; i++) {
       const angle = startOffset + i * arc;
@@ -419,7 +464,7 @@
       ctx.arc(center, center, radius, angle, angle + arc);
       ctx.fill();
 
-      ctx.lineWidth = 3;
+      ctx.lineWidth = 4;
       ctx.strokeStyle = "#ffd166";
       ctx.stroke();
 
@@ -427,30 +472,34 @@
       ctx.translate(center, center);
       ctx.rotate(angle + arc / 2);
       ctx.textAlign = "center";
+      ctx.textBaseline = "middle";
+      
+      // Крупный контрастный шрифт + тёмная обводка для идеальной читаемости
+      ctx.font = "800 26px -apple-system, BlinkMacSystemFont, sans-serif";
+      ctx.lineWidth = 5;
+      ctx.strokeStyle = "rgba(0, 0, 0, 0.75)";
       ctx.fillStyle = "#ffffff";
-      ctx.shadowColor = "rgba(0, 0, 0, 0.75)";
-      ctx.shadowBlur = 4;
 
       const lines = prizeList[i].lines;
-      const textDistance = 198;
+      const textDistance = 252; // Сдвинуто ближе к краю, где сектор шире
 
-      if (lines.length === 3) {
-        ctx.font = "bold 17px -apple-system, BlinkMacSystemFont, sans-serif";
-        ctx.fillText(lines[0], textDistance, -16);
-        ctx.fillText(lines[1], textDistance, 5);
-        ctx.fillText(lines[2], textDistance, 26);
+      if (lines.length === 1) {
+        ctx.strokeText(lines[0], textDistance, 0);
+        ctx.fillText(lines[0], textDistance, 0);
       } else {
-        ctx.font = "bold 19px -apple-system, BlinkMacSystemFont, sans-serif";
-        ctx.fillText(lines[0], textDistance, -6);
-        ctx.fillText(lines[1], textDistance, 18);
+        ctx.strokeText(lines[0], textDistance, -16);
+        ctx.fillText(lines[0], textDistance, -16);
+        ctx.strokeText(lines[1], textDistance, 16);
+        ctx.fillText(lines[1], textDistance, 16);
       }
       ctx.restore();
     }
   }
 
-  // Переход с Экрана 1 на Экран 2 (фейковая рулетка)
+  // Переход с Экрана 1 на Экран 2 с салютом
   function goToFakeWheel() {
     const input = document.getElementById("userName");
+    const btn = document.getElementById("continueBtn");
     const errorMsg = document.getElementById("error-msg");
     const name = input.value.trim();
 
@@ -462,19 +511,33 @@
 
     errorMsg.textContent = "";
     participantName = name;
-    document.getElementById("greeting-title").textContent = `${participantName}, твой барабан удачи`;
-    showScreen("screen-2");
+    btn.disabled = true;
+
+    // Запускаем праздничный салют на первом экране
+    launchConfetti();
+
+    // Через 0.85 секунды плавно переводим на второй экран
+    setTimeout(() => {
+      btn.disabled = false;
+      document.getElementById("greeting-title").textContent = `${participantName}, твой барабан удачи`;
+      showScreen("screen-2");
+    }, 850);
   }
 
-  // Переход с Экрана 2 на Экран 3 (запуск реальной рулетки) и затем на Экран 4
+  // Переход с Экрана 2 на Экран 3 -> Увеличение приза -> Экран 4
   function startRealSpin() {
+    // Сбрасываем состояние всплывающего приза перед новым вращением
+    const zoomOverlay = document.getElementById("prize-zoom");
+    const statusBadge = document.getElementById("spin-status-badge");
+    zoomOverlay.classList.remove("show");
+    statusBadge.textContent = "Определяем твой подарок...";
+
     showScreen("screen-3");
 
     const realWheel = document.getElementById("real-wheel");
     const numPrizes = realPrizes.length;
     const sectorSize = 360 / numPrizes;
 
-    // Генерируем честный случайный угол
     const randomExtraDeg = getSecureRandomInt(360);
     const posInSector = randomExtraDeg % sectorSize;
     let safeExtraDeg = randomExtraDeg;
@@ -483,7 +546,6 @@
 
     currentRotation += 360 * 8 + safeExtraDeg;
 
-    // Небольшая задержка 50мс, чтобы браузер отрисовал Экран 3 и плавно запустил CSS-анимацию вращения
     setTimeout(() => {
       realWheel.style.transform = `rotate(${currentRotation}deg)`;
     }, 50);
@@ -495,7 +557,15 @@
     const wonPrize = realPrizes[winningIndex].fullName;
     const participantNumber = `#2027-${100 + getSecureRandomInt(899)}`;
 
-    // Через 5.4 секунды (после остановки колеса + пауза 0.4с, чтобы успеть увидеть стрелку на призе) открываем Экран 4
+    // 1. В 5.1 сек (колесо остановилось): увеличиваем выпавший приз поверх колеса + салют
+    setTimeout(() => {
+      document.getElementById("zoom-prize-text").textContent = wonPrize;
+      zoomOverlay.classList.add("show");
+      statusBadge.textContent = "Поздравляем! ✨";
+      launchConfetti();
+    }, 5100);
+
+    // 2. В 7.7 сек (через 2.6 сек после увеличения): перебрасываем в финальное окно 4
     setTimeout(() => {
       document.getElementById("ticket-number").textContent = `Номер участницы: ${participantNumber}`;
       document.getElementById("result-label").textContent = `${participantName}, твой подарок:`;
@@ -503,10 +573,9 @@
 
       showScreen("screen-4");
       launchConfetti();
-    }, 5450);
+    }, 7700);
   }
 
-  // Сброс для тестирования
   function resetForTest() {
     showScreen("screen-1");
   }
@@ -554,30 +623,38 @@
     requestAnimationFrame(animateSnow);
   }
 
-  // --- КОНФЕТТИ ---
+  // --- САЛЮТ / КОНФЕТТИ ---
   const confettiCanvas = document.getElementById("confetti-canvas");
   const cCtx = confettiCanvas.getContext("2d");
   let confettiPieces = [];
+  let confettiRunning = false;
 
   function launchConfetti() {
     const colors = ["#ffd166", "#ef233c", "#06d6a0", "#ffffff", "#ff9f1c"];
-    for (let i = 0; i < 120; i++) {
+    for (let i = 0; i < 110; i++) {
       confettiPieces.push({
         x: window.innerWidth / 2,
         y: window.innerHeight / 2,
-        vx: (Math.random() - 0.5) * 14,
-        vy: (Math.random() - 0.7) * 14,
-        size: Math.random() * 7 + 4,
+        vx: (Math.random() - 0.5) * 15,
+        vy: (Math.random() - 0.75) * 15,
+        size: Math.random() * 8 + 4,
         color: colors[Math.floor(Math.random() * colors.length)],
         rotation: Math.random() * 360,
-        vRot: (Math.random() - 0.5) * 10
+        vRot: (Math.random() - 0.5) * 12
       });
     }
-    animateConfetti();
+    if (!confettiRunning) {
+      confettiRunning = true;
+      animateConfetti();
+    }
   }
 
   function animateConfetti() {
-    if (confettiPieces.length === 0) return;
+    if (confettiPieces.length === 0) {
+      confettiRunning = false;
+      cCtx.clearRect(0, 0, confettiCanvas.width, confettiCanvas.height);
+      return;
+    }
     cCtx.clearRect(0, 0, confettiCanvas.width, confettiCanvas.height);
     
     for (let i = confettiPieces.length - 1; i >= 0; i--) {
@@ -606,7 +683,6 @@
   initSnow();
   animateSnow();
 
-  // Отрисовываем оба колеса заранее
   drawWheelOnCanvas("fake-wheel", fakePrizes);
   drawWheelOnCanvas("real-wheel", realPrizes);
 </script>
