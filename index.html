@@ -46,7 +46,6 @@
     background: radial-gradient(circle at top, #590d22 0%, #2b0610 65%, #120206 100%);
   }
 
-  /* Контейнер тематической сцены на фоне */
   #theme-scene {
     position: fixed;
     inset: 0;
@@ -361,7 +360,6 @@
     align-items: center;
     text-align: center;
   }
-  /* Блок анимированных персонажей / иллюстраций внутри карточки */
   .card-illustration {
     width: 100%;
     margin-bottom: 10px;
@@ -450,7 +448,6 @@
     cursor: pointer;
   }
 
-  /* Анимации для тематических сцен */
   @keyframes floatHero {
     0%, 100% { transform: translateY(0px) rotate(-2deg); }
     50% { transform: translateY(-7px) rotate(2deg); }
@@ -481,7 +478,6 @@
 </head>
 <body>
 
-  <!-- Тематический фон для финального экрана -->
   <div id="theme-scene"></div>
 
   <canvas id="snow-canvas"></canvas>
@@ -495,7 +491,7 @@
         Милая леди, введи своё имя — пусть новогоднее чудо выберет для тебя особенный сюрприз ✨
       </p>
       <div class="input-group">
-        <input type="text" id="userName" placeholder="Введи своё имя" autocomplete="off">
+        <input type="text" id="userName" placeholder="Введи своё имя" autocomplete="off" onkeydown="if(event.key==='Enter') goToFakeList()">
       </div>
       <button id="continueBtn" class="primary-btn" onclick="goToFakeList()">Продолжить</button>
       <div id="error-msg"></div>
@@ -532,7 +528,6 @@
   <!-- ЭКРАН 4: РЕЗУЛЬТАТ И НОМЕР УЧАСТНИЦЫ -->
   <div id="screen-4" class="screen">
     <div class="result-card">
-      <!-- Тематическая иллюстрация / персонажи -->
       <div class="card-illustration" id="card-illustration"></div>
 
       <div class="ticket-badge" id="ticket-number">Номер участницы: #2027-0000</div>
@@ -579,14 +574,12 @@
     "С наступающим праздником! 🎄💫 Пусть в новом году каждый день будет полон вдохновения, нежности и приятных сюрпризов!"
   ];
 
-  // Генератор тематического оформления (текст + фон + векторная сцена/персонажи)
   function applyPersonalizedTheme(rawName) {
     const clean = rawName.toLowerCase().replace(/ё/g, "е");
     const body = document.body;
     const bgScene = document.getElementById("theme-scene");
     const cardIllus = document.getElementById("card-illustration");
 
-    // Сброс классов темы
     body.className = "";
     bgScene.innerHTML = "";
     cardIllus.innerHTML = "";
@@ -606,7 +599,6 @@
         </svg>`;
       cardIllus.innerHTML = `
         <svg width="240" height="72" viewBox="0 0 240 72">
-          <!-- Звёздный Лорд (шлем) -->
           <g style="animation: floatHero 2.8s infinite ease-in-out; transform-origin: 45px 36px;">
             <rect x="27" y="14" width="36" height="42" rx="16" fill="#6c757d" stroke="#ffd166" stroke-width="2"/>
             <rect x="33" y="10" width="24" height="8" rx="4" fill="#495057"/>
@@ -614,7 +606,6 @@
             <circle cx="52" cy="33" r="6" fill="#ef233c"/>
             <path d="M35 46 L55 46" stroke="#adb5bd" stroke-width="3" stroke-linecap="round"/>
           </g>
-          <!-- Малыш Грут -->
           <g style="animation: floatHero 2.4s infinite ease-in-out 0.4s; transform-origin: 120px 36px;">
             <path d="M107 52 L133 52 L129 68 L111 68 Z" fill="#e9ecef"/>
             <rect x="108" y="22" width="24" height="30" rx="6" fill="#8d5b4c"/>
@@ -624,7 +615,6 @@
             <path d="M116 42 Q120 46 124 42" stroke="#111" stroke-width="2" fill="none" stroke-linecap="round"/>
             <path d="M128 16 Q134 10 136 16 Q131 19 128 16 Z" fill="#52b788"/>
           </g>
-          <!-- Ракета (Енот) -->
           <g style="animation: floatHero 2.6s infinite ease-in-out 0.8s; transform-origin: 195px 36px;">
             <polygon points="175,26 172,10 186,18" fill="#8d6e63"/>
             <polygon points="215,26 218,10 204,18" fill="#8d6e63"/>
@@ -642,17 +632,15 @@
     }
 
     // 2. ДАША -> Кавказский стиль (Горы и Орёл)
-    if (/(даш|дарь|дарья)/.test(clean)) {
+    if (/(даш|дар)/.test(clean)) {
       body.classList.add("theme-dasha");
       bgScene.innerHTML = `
         <svg width="100%" height="100%" viewBox="0 0 400 800" preserveAspectRatio="xMidYMid slice">
           <circle cx="200" cy="480" r="85" fill="#ffd166" opacity="0.35"/>
-          <!-- Заснеженные вершины гор -->
           <polygon points="-40,800 110,490 250,800" fill="#1d3557"/>
           <polygon points="110,490 78,555 105,542 125,560 142,555" fill="#f1faee"/>
           <polygon points="140,800 290,460 440,800" fill="#14213d"/>
           <polygon points="290,460 252,545 282,530 302,550 328,545" fill="#ffffff"/>
-          <!-- Парящий орёл -->
           <g style="animation: soarEagle 4s infinite ease-in-out;">
             <path d="M130 140 Q165 115 190 138 Q215 115 250 140 Q215 132 190 148 Q165 132 130 140 Z" fill="#1b1b1b" stroke="#ffd166" stroke-width="1.5"/>
           </g>
@@ -675,22 +663,17 @@
       bgScene.innerHTML = `
         <svg width="100%" height="100%" viewBox="0 0 400 800" preserveAspectRatio="xMidYMid slice">
           <circle cx="200" cy="490" r="65" fill="#ffb703" opacity="0.5"/>
-          <!-- Море -->
           <rect x="0" y="500" width="400" height="170" fill="#0077b6" opacity="0.7"/>
           <path d="M40 530 Q120 520 200 530 T360 530" stroke="#90e0ef" stroke-width="3" fill="none" opacity="0.5"/>
           <path d="M20 570 Q110 560 210 570 T380 570" stroke="#90e0ef" stroke-width="3" fill="none" opacity="0.4"/>
-          <!-- Берег и природа -->
           <path d="M0 650 Q200 625 400 650 L400 800 L0 800 Z" fill="#1b4332"/>
         </svg>`;
       cardIllus.innerHTML = `
         <svg width="180" height="66" viewBox="0 0 180 66">
-          <!-- Волны моря на фоне -->
           <path d="M10 38 Q50 32 90 38 T170 38" stroke="#48cae4" stroke-width="3" fill="none"/>
-          <!-- Мангал -->
           <rect x="58" y="34" width="64" height="16" rx="3" fill="#343a40" stroke="#adb5bd" stroke-width="1.5"/>
           <line x1="66" y1="50" x2="62" y2="63" stroke="#adb5bd" stroke-width="3"/>
           <line x1="114" y1="50" x2="118" y2="63" stroke="#adb5bd" stroke-width="3"/>
-          <!-- Живой огонь -->
           <path d="M74 34 Q70 18 80 12 Q84 22 90 8 Q98 20 104 13 Q110 22 106 34 Z" fill="#f77f00" style="animation: flickerFire 0.9s infinite ease-in-out; transform-origin: 90px 34px;"/>
           <path d="M80 34 Q80 22 90 16 Q100 22 100 34 Z" fill="#fcbf49"/>
         </svg>`;
@@ -703,7 +686,6 @@
       body.classList.add("theme-yulya");
       bgScene.innerHTML = `
         <svg width="100%" height="100%" viewBox="0 0 400 800" preserveAspectRatio="xMidYMid slice">
-          <!-- Новогодняя гирлянда сверху -->
           <path d="M0 35 Q100 75 200 35 T400 35" stroke="#2d6a4f" stroke-width="6" fill="none"/>
           <circle cx="50" cy="52" r="6" fill="#ffd166"/>
           <circle cx="110" cy="54" r="6" fill="#ef233c"/>
@@ -711,7 +693,6 @@
           <circle cx="240" cy="50" r="6" fill="#ffd166"/>
           <circle cx="310" cy="54" r="6" fill="#ef233c"/>
           <circle cx="360" cy="43" r="6" fill="#06d6a0"/>
-          <!-- Уютный камин снизу -->
           <rect x="70" y="610" width="260" height="190" rx="8" fill="#5c1a1b" stroke="#ffd166" stroke-width="2"/>
           <rect x="125" y="660" width="150" height="140" rx="75" fill="#1a0505"/>
           <path d="M165 800 Q165 730 200 705 Q235 730 235 800 Z" fill="#f77f00" style="animation: flickerFire 1s infinite ease-in-out; transform-origin: 200px 800px;"/>
@@ -719,11 +700,9 @@
         </svg>`;
       cardIllus.innerHTML = `
         <svg width="190" height="62" viewBox="0 0 190 62">
-          <!-- Мини-камин и носочки в стиле "Один дома" -->
           <rect x="45" y="14" width="100" height="44" rx="4" fill="#7f1d1d" stroke="#ffd166" stroke-width="2"/>
           <rect x="72" y="28" width="46" height="30" rx="22" fill="#1c0505"/>
           <path d="M84 58 Q86 38 95 34 Q104 38 106 58 Z" fill="#f77f00"/>
-          <!-- Носочки для подарков -->
           <path d="M56 16 L56 28 L64 28 L64 24 L60 24 L60 16 Z" fill="#2d6a4f" stroke="#fff" stroke-width="1"/>
           <path d="M126 16 L126 28 L134 28 L134 24 L130 24 L130 16 Z" fill="#ef233c" stroke="#fff" stroke-width="1"/>
         </svg>`;
@@ -736,7 +715,6 @@
       body.classList.add("theme-ira");
       bgScene.innerHTML = `
         <svg width="100%" height="100%" viewBox="0 0 400 800" preserveAspectRatio="xMidYMid slice">
-          <!-- Деловой силуэт небоскрёбов и золотые линии -->
           <rect x="20" y="480" width="65" height="320" fill="#1e293b" stroke="#334155"/>
           <rect x="100" y="420" width="80" height="380" fill="#0f172a" stroke="#475569"/>
           <rect x="200" y="450" width="75" height="350" fill="#1e293b" stroke="#334155"/>
@@ -746,7 +724,6 @@
         </svg>`;
       cardIllus.innerHTML = `
         <svg width="160" height="56" viewBox="0 0 160 56">
-          <!-- Деловой символ: дипломат / золотая печать успеха -->
           <rect x="52" y="16" width="56" height="34" rx="5" fill="#1e293b" stroke="#ffd166" stroke-width="2"/>
           <path d="M70 16 L70 10 L90 10 L90 16" fill="none" stroke="#ffd166" stroke-width="2.5"/>
           <line x1="52" y1="30" x2="108" y2="30" stroke="#ffd166" stroke-width="1.5"/>
@@ -832,7 +809,9 @@
     participantName = name;
     btn.disabled = true;
 
-    launchConfetti();
+    try {
+      launchConfetti();
+    } catch (e) {}
 
     setTimeout(() => {
       btn.disabled = false;
@@ -917,7 +896,6 @@
 
         document.getElementById("result-text").textContent = wonPrize;
         
-        // Применяем тематический фон, персонажей и поздравление по имени
         const personalWish = applyPersonalizedTheme(participantName);
         document.getElementById("result-wish").textContent = personalWish;
 
@@ -1127,4 +1105,32 @@
     }
     cCtx.clearRect(0, 0, confettiCanvas.width, confettiCanvas.height);
     
-    for
+    for (let i = confettiPieces.length - 1; i >= 0; i--) {
+      let p = confettiPieces[i];
+      p.x += p.vx;
+      p.y += p.vy;
+      p.vy += 0.35;
+      p.rotation += p.vRot;
+
+      cCtx.save();
+      cCtx.translate(p.x, p.y);
+      cCtx.rotate((p.rotation * Math.PI) / 180);
+      cCtx.fillStyle = p.color;
+      cCtx.fillRect(-p.size / 2, -p.size / 2, p.size, p.size * 0.6);
+      cCtx.restore();
+
+      if (p.y > confettiCanvas.height) {
+        confettiPieces.splice(i, 1);
+      }
+    }
+    requestAnimationFrame(animateConfetti);
+  }
+
+  window.addEventListener("resize", resizeCanvases);
+  resizeCanvases();
+  initSnow();
+  animateSnow();
+</script>
+
+</body>
+</html>
