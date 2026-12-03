@@ -20,7 +20,7 @@
     background: radial-gradient(circle at top, #1b4332 0%, #081c15 65%, #040d0a 100%);
     color: #fff; display: flex; flex-direction: column; align-items: center; justify-content: center;
     min-height: 100vh; min-height: 100dvh; overflow-x: hidden; text-align: center; position: relative;
-    transition: background 0.8s ease; touch-action: manipulation;
+    touch-action: manipulation;
   }
   body.theme-nastya { background: radial-gradient(circle at 50% 20%, #240046 0%, #10002b 55%, #030014 100%); }
   body.theme-dasha { background: linear-gradient(180deg, #3c1642 0%, #7b2cbf 35%, #e07a5f 70%, #1d3557 100%); }
@@ -71,8 +71,8 @@
   .rfooter b { color: #ffd166; }
 
   .welcome-card {
-    width: 100%; padding: 28px 22px; border-radius: 22px; background: rgba(15, 18, 25, 0.45);
-    -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px); border: 1px solid rgba(255, 209, 102, 0.4); box-shadow: 0 10px 30px rgba(0, 0, 0, 0.4);
+    width: 100%; padding: 28px 22px; border-radius: 22px; background: rgba(15, 18, 25, 0.52);
+    -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px); border: 1px solid rgba(255, 209, 102, 0.4); box-shadow: 0 10px 30px rgba(0, 0, 0, 0.4);
     display: flex; flex-direction: column; align-items: center;
   }
   .input-group { width: 100%; margin-bottom: 18px; }
@@ -128,12 +128,12 @@
   .prize-row {
     display: flex; align-items: center; justify-content: space-between; padding: 10px 14px; border-radius: 14px;
     background: rgba(255, 255, 255, 0.09); border: 1px solid rgba(255, 209, 102, 0.35);
-    opacity: 0; transform: translateX(-25px); transition: all 0.4s cubic-bezier(0.22, 1, 0.36, 1);
+    opacity: 0; transform: translateX(-25px); transition: opacity 0.4s cubic-bezier(0.22, 1, 0.36, 1), transform 0.4s cubic-bezier(0.22, 1, 0.36, 1);
   }
   .prize-row.visible { opacity: 1; transform: translateX(0); }
   .prize-row.morph-to-ball {
     transform: scale(0.15) translateY(80px); opacity: 0; border-radius: 50px; background: #ffd166;
-    transition: all 0.55s cubic-bezier(0.55, 0.055, 0.675, 0.19);
+    transition: transform 0.55s cubic-bezier(0.55, 0.055, 0.675, 0.19), opacity 0.55s cubic-bezier(0.55, 0.055, 0.675, 0.19), border-radius 0.55s cubic-bezier(0.55, 0.055, 0.675, 0.19), background-color 0.55s cubic-bezier(0.55, 0.055, 0.675, 0.19);
   }
   .prize-name { font-size: 15px; font-weight: 600; color: #ffffff; text-align: left; padding-right: 8px; }
   .ball-badge {
@@ -182,10 +182,10 @@
   .gift-box.opened .bow-knot { opacity: 0.15; }
   .gift-box.chosen {
     pointer-events: none; transform: scale(1.04);
-    box-shadow: 0 0 0 3px #ffd166, 0 0 30px rgba(255, 209, 102, 0.8);
-    animation: chosenPulse 0.9s ease-in-out infinite alternate;
+    box-shadow: 0 0 0 3px #ffd166, 0 0 34px rgba(255, 209, 102, 0.85);
   }
-  @keyframes chosenPulse { from { box-shadow: 0 0 0 3px #ffd166, 0 0 20px rgba(255,209,102,0.6); } to { box-shadow: 0 0 0 4px #fff3b0, 0 0 40px rgba(255,209,102,0.95); } }
+  .gift-box.chosen .box-emoji { animation: chosenEmojiPulse 0.9s ease-in-out infinite alternate; }
+  @keyframes chosenEmojiPulse { from { transform: scale(1); } to { transform: scale(1.16); } }
 
   .magic-loading-text {
     font-size: 21px; font-weight: 800; color: #ffd166; text-shadow: 0 0 15px rgba(255, 209, 102, 0.75);
@@ -264,8 +264,8 @@
   .attempts-dots span.used { background: rgba(255, 209, 102, 0.25); box-shadow: none; }
 
   .result-card {
-    width: 100%; padding: 20px 16px; border-radius: 22px; background: rgba(15, 18, 25, 0.62);
-    -webkit-backdrop-filter: blur(12px); backdrop-filter: blur(12px); border: 1.5px solid rgba(255, 209, 102, 0.65); box-shadow: 0 12px 35px rgba(0, 0, 0, 0.55);
+    width: 100%; padding: 20px 16px; border-radius: 22px; background: rgba(15, 18, 25, 0.68);
+    -webkit-backdrop-filter: blur(9px); backdrop-filter: blur(9px); border: 1.5px solid rgba(255, 209, 102, 0.65); box-shadow: 0 12px 35px rgba(0, 0, 0, 0.55);
     display: flex; flex-direction: column; align-items: center; text-align: center;
   }
   .card-illustration { width: 100%; margin-bottom: 10px; display: flex; justify-content: center; align-items: center; gap: 14px; font-size: 36px; }
@@ -293,8 +293,8 @@
   #mute-btn {
     position: fixed; top: calc(12px + env(safe-area-inset-top)); right: calc(12px + env(safe-area-inset-right)); z-index: 60;
     width: 44px; height: 44px; border-radius: 50%; border: 1.5px solid rgba(255, 209, 102, 0.6);
-    background: rgba(0, 0, 0, 0.35); color: #ffd166; font-size: 20px; cursor: pointer;
-    display: flex; align-items: center; justify-content: center; -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px);
+    background: rgba(0, 0, 0, 0.5); color: #ffd166; font-size: 20px; cursor: pointer;
+    display: flex; align-items: center; justify-content: center;
   }
   #mute-btn:active { transform: scale(0.92); }
 
@@ -543,6 +543,8 @@
     reducedMotion = !!(window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches);
   } catch (e) {}
 
+  const isSmallDevice = !!(window.matchMedia && window.matchMedia("(pointer: coarse)").matches);
+
   function $(id) { return document.getElementById(id); }
 
   function getRandomInt(max) {
@@ -678,7 +680,7 @@
     if (reducedMotion) return;
     const bgScene = $("theme-scene");
     let html = "";
-    const count = 16;
+    const count = 12;
     for (let i = 0; i < count; i++) {
       const left = Math.floor((i * 100) / count + (i % 3) * 2);
       const duration = 6 + (i % 5) * 1.4;
@@ -1058,15 +1060,33 @@
 
     const balls = state.generatedBallNumbers.map((num, idx) => {
       const angle = (idx / state.generatedBallNumbers.length) * Math.PI * 2;
+      const colors = ballColors[idx % ballColors.length];
       return {
         num,
         x: center + Math.cos(angle) * 110,
         y: center + Math.sin(angle) * 110,
         vx: (Math.random() - 0.5) * 24,
         vy: (Math.random() - 0.5) * 24,
-        colors: ballColors[idx % ballColors.length]
+        colors,
+        sprite: makeBallSprite(num, colors)
       };
     });
+
+    function makeBallSprite(num, colors) {
+      const k = 2, d = ballRadius * 2;
+      const s = document.createElement("canvas");
+      s.width = d * k; s.height = d * k;
+      const sc = s.getContext("2d");
+      sc.scale(k, k);
+      const grad = sc.createRadialGradient(ballRadius - 10, ballRadius - 10, 4, ballRadius, ballRadius, ballRadius);
+      grad.addColorStop(0, colors[0]); grad.addColorStop(1, colors[1]);
+      sc.beginPath(); sc.arc(ballRadius, ballRadius, ballRadius, 0, Math.PI * 2); sc.fillStyle = grad; sc.fill();
+      sc.lineWidth = 2.5; sc.strokeStyle = "#ffd166"; sc.stroke();
+      sc.beginPath(); sc.arc(ballRadius, ballRadius, ballRadius * 0.56, 0, Math.PI * 2); sc.fillStyle = "#ffffff"; sc.fill();
+      sc.fillStyle = "#111111"; sc.font = "900 22px -apple-system, BlinkMacSystemFont, sans-serif";
+      sc.textAlign = "center"; sc.textBaseline = "middle"; sc.fillText(num, ballRadius, ballRadius + 1);
+      return s;
+    }
 
     function updateAndDraw() {
       ctx.clearRect(0, 0, 600, 600);
@@ -1086,14 +1106,7 @@
           b.vy = (b.vy - 2 * dot * ny) * 0.92;
         }
 
-        const grad = ctx.createRadialGradient(b.x - 10, b.y - 10, 4, b.x, b.y, ballRadius);
-        grad.addColorStop(0, b.colors[0]); grad.addColorStop(1, b.colors[1]);
-        ctx.beginPath(); ctx.arc(b.x, b.y, ballRadius, 0, Math.PI * 2); ctx.fillStyle = grad; ctx.fill();
-        ctx.lineWidth = 2.5; ctx.strokeStyle = "#ffd166"; ctx.stroke();
-
-        ctx.beginPath(); ctx.arc(b.x, b.y, ballRadius * 0.56, 0, Math.PI * 2); ctx.fillStyle = "#ffffff"; ctx.fill();
-        ctx.fillStyle = "#111111"; ctx.font = "900 22px -apple-system, BlinkMacSystemFont, sans-serif";
-        ctx.textAlign = "center"; ctx.textBaseline = "middle"; ctx.fillText(b.num, b.x, b.y + 1);
+        ctx.drawImage(b.sprite, b.x - ballRadius, b.y - ballRadius, ballRadius * 2, ballRadius * 2);
       }
       state.lototronAnimId = requestAnimationFrame(updateAndDraw);
     }
@@ -1422,7 +1435,7 @@
 
   function initSnow() {
     const mem = navigator.deviceMemory || 4;
-    const count = mem <= 2 ? 26 : 46;
+    const count = Math.min(mem <= 2 ? 26 : 46, isSmallDevice ? 30 : 64);
     snowflakes = Array.from({ length: count }, () => ({
       x: Math.random() * window.innerWidth,
       y: Math.random() * window.innerHeight,
@@ -1435,7 +1448,7 @@
   function animateSnow() {
     if (reducedMotion || !sCtx) return;
     snowFrameTick++;
-    if (snowFrameTick % 2 === 0) {
+    if (snowFrameTick % (isSmallDevice ? 3 : 2) !== 0) {
       requestAnimationFrame(animateSnow);
       return;
     }
@@ -1462,7 +1475,8 @@
   function launchConfetti() {
     if (reducedMotion || !confettiCanvas) return;
     const colors = ["#ffd166", "#ef233c", "#06d6a0", "#ffffff", "#ff9f1c"];
-    for (let i = 0; i < 110; i++) {
+    const burst = isSmallDevice ? 70 : 110;
+    for (let i = 0; i < burst && confettiPieces.length < 220; i++) {
       confettiPieces.push({
         x: window.innerWidth / 2,
         y: window.innerHeight / 2,
@@ -1500,9 +1514,15 @@
     requestAnimationFrame(animateConfetti);
   }
 
+  let resizeTimer = null;
   window.addEventListener("resize", () => {
-    resizeCanvases();
-    initSnow();
+    clearTimeout(resizeTimer);
+    resizeTimer = setTimeout(() => {
+      if (!snowCanvas) return;
+      if (snowCanvas.width === window.innerWidth && Math.abs(snowCanvas.height - window.innerHeight) < 140) return;
+      resizeCanvases();
+      initSnow();
+    }, 250);
   });
 
   ownerResetIfNeeded();
