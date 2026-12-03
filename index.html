@@ -790,6 +790,7 @@
     muted = !muted;
     try { localStorage.setItem(MUTE_KEY, muted ? "1" : "0"); } catch (e) {}
     updateMuteButton();
+    vibrate(10);
     if (muted) stopBgm(); else startBgm();
     if (!muted) playDing();
   });
@@ -1097,6 +1098,7 @@
     ensureAudio();
     if (!muted) startBgm();
     errorMsg.textContent = "";
+    vibrate(18);
     btn.disabled = true;
 
     markRead(function (found) {
@@ -1124,6 +1126,7 @@
 
   /* === Выбор способа на экране призового фонда === */
   window.pickBoxes = function () {
+    vibrate(15);
     state.mode = "box";
     renderBoxes();
     showScreen("screen-boxes");
@@ -1151,6 +1154,7 @@
 
   /* === Лототрон === */
   window.startLottery = function () {
+    vibrate(15);
     state.mode = "ball";
     document.querySelectorAll(".prize-row").forEach((row, index) => {
       setTimeout(() => row.classList.add("morph-to-ball"), index * 60);
@@ -1258,6 +1262,7 @@
 
   /* === Переход к барабану === */
   window.goToWheelFromBall = function () {
+    vibrate(15);
     stopLototronPhysics();
     state.attemptsLeft = 2;
     state.firstPrize = null;
@@ -1557,6 +1562,7 @@
   }
 
   window.spinWonderWheel = function () {
+    if (!state.wheelSpinning && state.attemptsLeft > 0) vibrate(15);
     runWheelSpin(true);
   };
 
