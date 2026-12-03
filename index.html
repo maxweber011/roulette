@@ -653,6 +653,133 @@
     });
   }
 
+  /* === Фоновая музыка: «Jingle Bells» (public domain), синтез без файлов === */
+  const NOTE_FREQ = (() => {
+    const SEMI = { C: 0, D: 2, E: 4, F: 5, G: 7, A: 9, B: 11 };
+    const out = {};
+    for (const n of Object.keys(SEMI)) {
+      for (let oct = 2; oct <= 6; oct++) {
+        out[n + oct] = 440 * Math.pow(2, (SEMI[n] + 12 * (oct + 1) - 69) / 12);
+      }
+    }
+    return out;
+  })();
+
+  /* [нота, доли]; null — пауза. Темп ~111 BPM */
+  const JINGLE_MELODY = [
+    ["E4",1],["E4",1],["E4",2],
+    ["E4",1],["E4",1],["E4",2],
+    ["E4",1],["G4",1],["C5",1],["D5",1],
+    ["E5",3],[null,1],
+    ["F5",1],["F5",1],["F5",1],["F5",1],
+    ["F5",1],["E5",1],["E5",1],["E5",1],
+    ["E5",1],["D5",1],["D5",1],["E5",1],
+    ["D5",2],["G4",2],
+    ["E4",1],["E4",1],["E4",2],
+    ["E4",1],["E4",1],["E4",2],
+    ["E4",1],["G4",1],["C5",1],["D5",1],
+    ["E5",3],[null,1],
+    ["F5",1],["F5",1],["F5",1],["F5",1],
+    ["F5",1],["E5",1],["E5",1],["E5",1],
+    ["G5",1],["G5",1],["F5",1],["D5",1],
+    ["C5",3],[null,1]
+  ];
+  const MEASURE_ROOTS = ["C3","C3","C3","C3","F3","C3","G3","G3","C3","C3","C3","C3","F3","C3","G3","C3"];
+
+  const BG_BEAT = 0.27;
+  let bgmTimerId = null;
+  let bgmMaster = null;
+  let bgmLiveNodes = [];
+
+  function bgmScheduleNote(ctx, at, freq, dur, vol, wave) {
+    const env = ctx.createGain();
+    env.connect(bgmMaster);
+    env.gain.setValueAtTime(0.0001, at);
+    env.gain.linearRampToValueAtTime(vol, at + 0.02);
+    env.gain.exponentialRampToValueAtTime(0.0001, at + dur);
+    const main = ctx.createOscillator();
+    main.type = wave;
+    main.frequency.value = freq;
+    const shine = ctx.createOscillator();
+    shine.type = "sine";
+    shine.frequency.value = freq * 2;
+    const shineGain = ctx.createGain();
+    shineGain.gain.value = 0.3;
+    main.connect(env);
+    shine.connect(shineGain);
+    shineGain.connect(env);
+    const until = at + dur + 0.05;
+    main.start(at); shine.start(at);
+    main.stop(until); shine.stop(until);
+    bgmLiveNodes.push({ main, shine });
+    if (bgmLiveNodes.length > 400) bgmLiveNodes.splice(0, bgmLiveNodes.length - 400);
+  }
+
+  function bgmScheduleLoop(ctx, startAt) {
+    let t = startAt;
+    let beatAcc = 0;
+    for (const [name, beats] of JINGLE_MELODY) {
+      const dur = beats * BG_BEAT;
+      if (name && NOTE_FREQ[name]) {
+        bgmScheduleNote(ctx, t, NOTE_FREQ[name], Math.min(dur * 1.25, dur + 0.45), 0.5, "triangle");
+      }
+      const rootName = MEASURE_ROOTS[beatAcc / 4];
+      if (beatAcc % 4 === 0 && rootName && NOTE_FREQ[rootName]) {
+        bgmScheduleNote(ctx, t, NOTE_FREQ[rootName], BG_BEAT * 2.2, 0.18, "triangle");
+      }
+      t += dur;
+      beatAcc += beats;
+    }
+    return t;
+  }
+
+  function startBgm() {
+    const ctx = ensureAudio();
+    if (!ctx || bgmTimerId !== null) return;
+    if (ctx.state === "suspended") ctx.resume();
+    bgmMaster = ctx.createGain();
+    bgmMaster.gain.value = 0.2;
+    bgmMaster.connect(ctx.destination);
+    let nextStart = ctx.currentTime + 0.2;
+    const pump = function () {
+      if (!bgmMaster || !audioCtx) return;
+      while (nextStart < audioCtx.currentTime + 1.2) {
+        nextStart = bgmScheduleLoop(audioCtx, nextStart);
+      }
+      bgmTimerId = setTimeout(pump, 400);
+    };
+    pump();
+  }
+
+  function stopBgm() {
+    if (bgmTimerId !== null) { clearTimeout(bgmTimerId); bgmTimerId = null; }
+    if (audioCtx) {
+      bgmLiveNodes.forEach(function ({ main, shine }) {
+        try { main.stop(0); shine.stop(0); } catch (e) {}
+      });
+    }
+    bgmLiveNodes = [];
+    if (bgmMaster) { try { bgmMaster.disconnect(); } catch (e) {} bgmMaster = null; }
+  }
+
+  /* Щелчок «игла по секторам» во время вращения колеса */
+  function playWheelTick(crossed) {
+    if (muted || !audioCtx) return;
+    if (audioCtx.state === "suspended") audioCtx.resume();
+    const now = audioCtx.currentTime;
+    const vol = 0.06 + 0.02 * Math.min(crossed - 1, 2);
+    [0, 0.009].slice(0, Math.min(crossed, 2)).forEach((offset, i) => {
+      const o = audioCtx.createOscillator();
+      const g = audioCtx.createGain();
+      o.type = "square";
+      o.frequency.value = 1850 + i * 170 + Math.random() * 130;
+      g.gain.setValueAtTime(vol, now + offset);
+      g.gain.exponentialRampToValueAtTime(0.0001, now + offset + 0.045);
+      o.connect(g); g.connect(audioCtx.destination);
+      o.start(now + offset); o.stop(now + offset + 0.05);
+    });
+  }
+
   function updateMuteButton() {
     const btn = $("mute-btn");
     btn.textContent = muted ? "🔇" : "🔊";
@@ -663,6 +790,7 @@
     muted = !muted;
     try { localStorage.setItem(MUTE_KEY, muted ? "1" : "0"); } catch (e) {}
     updateMuteButton();
+    if (muted) stopBgm(); else startBgm();
     if (!muted) playDing();
   });
   updateMuteButton();
@@ -967,6 +1095,7 @@
     }
 
     ensureAudio();
+    if (!muted) startBgm();
     errorMsg.textContent = "";
     btn.disabled = true;
 
@@ -1293,6 +1422,7 @@
      CSS-переходы (@media prefers-reduced-motion с !important сильнее инлайна) —
      колесо перескакивало в результат без вращения. rAF от CSS не зависит. */
   const WHEEL_SPIN_MS = 4800;
+  const WHEEL_SECTOR_DEG = 45; /* 8 секторов */
 
   function bezierEase(x1, y1, x2, y2) {
     const cx = 3 * x1, bx = 3 * (x2 - x1) - cx, ax = 1 - cx - bx;
@@ -1317,9 +1447,16 @@
     const canvas = $("wonder-wheel");
     const ease = bezierEase(0.15, 0.85, 0.15, 1);
     const startedAt = performance.now();
+    let lastSector = Math.floor(fromDeg / WHEEL_SECTOR_DEG);
     const frame = (now) => {
       const t = Math.min(1, (now - startedAt) / durationMs);
-      canvas.style.transform = `rotate(${fromDeg + (toDeg - fromDeg) * ease(t)}deg)`;
+      const deg = fromDeg + (toDeg - fromDeg) * ease(t);
+      canvas.style.transform = `rotate(${deg}deg)`;
+      const sector = Math.floor(deg / WHEEL_SECTOR_DEG);
+      if (sector !== lastSector) {
+        playWheelTick(sector - lastSector);
+        lastSector = sector;
+      }
       if (t < 1) {
         state.wheelAnimId = requestAnimationFrame(frame);
       } else {
