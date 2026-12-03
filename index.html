@@ -148,35 +148,35 @@
     position: relative; aspect-ratio: 1 / 1.12; min-height: 116px; border-radius: 16px; cursor: pointer;
     background: linear-gradient(180deg, #ef233c 0%, #9d0f24 100%);
     border: 2px solid #ffd166; display: flex; flex-direction: column; align-items: center; justify-content: center;
-    box-shadow: 0 6px 18px rgba(0, 0, 0, 0.5); transition: transform 0.18s, box-shadow 0.2s;
+    box-shadow: 0 6px 18px rgba(0, 0, 0, 0.5), inset 0 2px 6px rgba(255, 255, 255, 0.16); transition: transform 0.18s, box-shadow 0.2s;
     user-select: none;
   }
   /* Вертикальная лента */
   .gift-box::before {
-    content: ''; position: absolute; top: 0; bottom: 0; left: 50%; width: 8px;
-    transform: translateX(-50%); background: linear-gradient(180deg, #ffd166, #e09f3e);
-    opacity: 0.9;
+    content: ''; position: absolute; top: 7px; bottom: 7px; left: 50%; width: 8px; margin-left: -4px;
+    border-radius: 4px; background: linear-gradient(180deg, #ffd166, #e09f3e);
+    opacity: 0.92;
   }
   /* Горизонтальная лента */
   .gift-box::after {
-    content: ''; position: absolute; left: 0; right: 0; top: 50%; height: 8px;
-    transform: translateY(-50%); background: linear-gradient(90deg, #ffd166, #e09f3e);
-    opacity: 0.9;
+    content: ''; position: absolute; left: 7px; right: 7px; top: 50%; height: 8px; margin-top: -4px;
+    border-radius: 4px; background: linear-gradient(90deg, #ffd166, #e09f3e);
+    opacity: 0.92;
   }
-  /* Бант сверху по центру */
+  /* Бант на верхнем ребре: узел + две симметричные петли */
   .bow-knot {
-    position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%);
-    width: 0; height: 0; z-index: 5; pointer-events: none;
+    position: absolute; top: -7px; left: 50%; transform: translateX(-50%);
+    width: 10px; height: 9px; background: #e09f3e; border: 1.5px solid #b5830d; border-radius: 3px;
+    z-index: 5; pointer-events: none;
   }
   .bow-knot::before, .bow-knot::after {
-    content: ''; position: absolute;
-    width: 18px; height: 12px; border-radius: 50% 50% 0 50%;
-    background: #ffd166; border: 1px solid #b5830d;
+    content: ''; position: absolute; top: 50%; margin-top: -6px;
+    width: 14px; height: 12px; background: #ffd166; border: 1.5px solid #b5830d;
+    z-index: -1;
   }
-  .bow-knot::before { top: -6px; left: -18px; transform: rotate(-25deg); }
-  .bow-knot::after  { top: -6px; left: 0px;   transform: rotate(25deg) scaleX(-1); }
-  .gift-box .box-emoji { font-size: 34px; filter: drop-shadow(0 2px 4px rgba(0,0,0,0.5)); }
-  .gift-box .box-num { font-size: 12px; font-weight: 800; color: #fff; margin-top: 6px; letter-spacing: 0.5px; }
+  .bow-knot::before { right: 6px; border-radius: 50% 45% 45% 55% / 55% 50% 50% 45%; transform: rotate(-12deg); }
+  .bow-knot::after  { left: 6px;  border-radius: 45% 50% 50% 45% / 50% 55% 45% 55%; transform: rotate(12deg); }
+  .gift-box .box-num { font-size: 14px; font-weight: 800; color: #fff; letter-spacing: 0.5px; }
   .gift-box:active { transform: scale(0.95); }
   .gift-box.opened { pointer-events: none; opacity: 0.35; transform: scale(0.9); }
   .gift-box.opened .bow-knot { opacity: 0.15; }
@@ -184,8 +184,8 @@
     pointer-events: none; transform: scale(1.04);
     box-shadow: 0 0 0 3px #ffd166, 0 0 34px rgba(255, 209, 102, 0.85);
   }
-  .gift-box.chosen .box-emoji { animation: chosenEmojiPulse 0.9s ease-in-out infinite alternate; }
-  @keyframes chosenEmojiPulse { from { transform: scale(1); } to { transform: scale(1.16); } }
+  .gift-box.chosen .box-num { animation: chosenNumPulse 0.9s ease-in-out infinite alternate; }
+  @keyframes chosenNumPulse { from { transform: scale(1); } to { transform: scale(1.16); } }
 
   .magic-loading-text {
     font-size: 21px; font-weight: 800; color: #ffd166; text-shadow: 0 0 15px rgba(255, 209, 102, 0.75);
@@ -227,7 +227,7 @@
     background: radial-gradient(circle, #fff3b0, #e09f3e); border: 3px solid #9e2a2b; border-radius: 50%;
     z-index: 10; box-shadow: 0 2px 10px rgba(0,0,0,0.55); display: flex; align-items: center; justify-content: center; font-size: 22px;
   }
-  canvas#wonder-wheel { width: 100%; height: 100%; border-radius: 50%; display: block; }
+  canvas#wonder-wheel { width: 100%; height: 100%; border-radius: 50%; display: block; will-change: transform; }
 
   .winning-ball-zoom {
     position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%) scale(0.1); width: 96%;
@@ -1182,7 +1182,6 @@
 
     const grid = $("boxes-grid");
     grid.innerHTML = "";
-    const boxIcons = ["🎁", "🎀", "🛍️"];
     const shuffledPrizes = shuffleArray(fakePrizeNames).slice(0, 3);
     boxesState = { prizes: shuffledPrizes, chosen: -1 };
 
@@ -1190,7 +1189,7 @@
       const box = document.createElement("div");
       box.className = "gift-box";
       box.dataset.index = i;
-      box.innerHTML = `<div class="bow-knot"></div><span class="box-emoji">${boxIcons[i]}</span><span class="box-num">Коробка ${i + 1}</span>`;
+      box.innerHTML = `<div class="bow-knot"></div><span class="box-num">Коробка ${i + 1}</span>`;
       box.addEventListener("click", () => openBox(i));
       grid.appendChild(box);
     }
@@ -1320,10 +1319,8 @@
     wheelCanvas.style.transform = `rotate(${currentRotation}deg)`;
     void wheelCanvas.offsetWidth;
 
-    requestAnimationFrame(() => {
-      wheelCanvas.style.transition = "transform 4.8s cubic-bezier(0.15, 0.85, 0.15, 1)";
-      wheelCanvas.style.transform = `rotate(${totalRotation}deg)`;
-    });
+    wheelCanvas.style.transition = "transform 4.8s cubic-bezier(0.15, 0.85, 0.15, 1)";
+    wheelCanvas.style.transform = `rotate(${totalRotation}deg)`;
 
     setTimeout(() => {
       // Сохраняем приз первого спина
