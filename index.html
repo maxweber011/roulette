@@ -147,39 +147,47 @@
   .gift-box {
     position: relative; aspect-ratio: 1 / 1.12; min-height: 116px; border-radius: 16px; cursor: pointer;
     background: linear-gradient(180deg, #ef233c 0%, #9d0f24 100%);
-    border: 2px solid #ffd166; display: flex; flex-direction: column; align-items: center; justify-content: center;
+    border: 2px solid #ffd166; display: flex; flex-direction: column; align-items: center; justify-content: flex-end;
+    padding-bottom: 12px;
     box-shadow: 0 6px 18px rgba(0, 0, 0, 0.5), inset 0 2px 6px rgba(255, 255, 255, 0.16); transition: transform 0.18s, box-shadow 0.2s;
     user-select: none;
   }
-  /* Вертикальная лента */
+  /* Ленты крестом */
   .gift-box::before {
-    content: ''; position: absolute; top: 7px; bottom: 7px; left: 50%; width: 8px; margin-left: -4px;
-    border-radius: 4px; background: linear-gradient(180deg, #ffd166, #e09f3e);
-    opacity: 0.92;
+    content: ''; position: absolute; top: 6px; bottom: 6px; left: 50%; width: 10px; margin-left: -5px;
+    border-radius: 5px; background: linear-gradient(180deg, #ffd166, #e09f3e);
+    box-shadow: 0 0 6px rgba(0, 0, 0, 0.28), inset 0 1px 2px rgba(255, 255, 255, 0.65);
   }
-  /* Горизонтальная лента */
   .gift-box::after {
-    content: ''; position: absolute; left: 7px; right: 7px; top: 50%; height: 8px; margin-top: -4px;
-    border-radius: 4px; background: linear-gradient(90deg, #ffd166, #e09f3e);
-    opacity: 0.92;
+    content: ''; position: absolute; left: 6px; right: 6px; top: 50%; height: 10px; margin-top: -5px;
+    border-radius: 5px; background: linear-gradient(90deg, #ffd166, #e09f3e);
+    box-shadow: 0 0 6px rgba(0, 0, 0, 0.28), inset 0 1px 2px rgba(255, 255, 255, 0.65);
   }
-  /* Бант на верхнем ребре: узел + две симметричные петли */
-  .bow-knot {
-    position: absolute; top: -7px; left: 50%; transform: translateX(-50%);
-    width: 10px; height: 9px; background: #e09f3e; border: 1.5px solid #b5830d; border-radius: 3px;
-    z-index: 5; pointer-events: none;
+  /* Бант-эмодзи на верхнем ребре */
+  .bow {
+    position: absolute; top: -12px; left: 50%; transform: translateX(-50%);
+    font-size: 28px; line-height: 1; z-index: 7; pointer-events: none;
+    filter: drop-shadow(0 2px 3px rgba(0, 0, 0, 0.45));
   }
-  .bow-knot::before, .bow-knot::after {
-    content: ''; position: absolute; top: 50%; margin-top: -6px;
-    width: 14px; height: 12px; background: #ffd166; border: 1.5px solid #b5830d;
-    z-index: -1;
+  /* Печать с номером на перекрестье лент */
+  .gift-badge {
+    position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%);
+    width: 44px; height: 44px; border-radius: 50%;
+    background: radial-gradient(circle at 32% 28%, #fff3b0, #ffd166 58%, #d69e2e);
+    border: 2px solid #b5830d; color: #6b0f1a;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 19px; font-weight: 900;
+    box-shadow: 0 3px 10px rgba(0, 0, 0, 0.45), inset 0 -3px 6px rgba(0, 0, 0, 0.18);
+    z-index: 6; pointer-events: none;
   }
-  .bow-knot::before { right: 6px; border-radius: 50% 45% 45% 55% / 55% 50% 50% 45%; transform: rotate(-12deg); }
-  .bow-knot::after  { left: 6px;  border-radius: 45% 50% 50% 45% / 50% 55% 45% 55%; transform: rotate(12deg); }
-  .gift-box .box-num { font-size: 14px; font-weight: 800; color: #fff; letter-spacing: 0.5px; }
+  .gift-box .box-num {
+    position: relative; z-index: 6; font-size: 13px; font-weight: 800; color: #fff; letter-spacing: 0.4px;
+    background: rgba(74, 4, 14, 0.62); border: 1px solid rgba(255, 209, 102, 0.4);
+    padding: 4px 12px; border-radius: 12px; text-shadow: 0 1px 3px rgba(0, 0, 0, 0.6);
+  }
   .gift-box:active { transform: scale(0.95); }
   .gift-box.opened { pointer-events: none; opacity: 0.35; transform: scale(0.9); }
-  .gift-box.opened .bow-knot { opacity: 0.15; }
+  .gift-box.opened .bow { opacity: 0.15; }
   .gift-box.chosen {
     pointer-events: none; transform: scale(1.04);
     box-shadow: 0 0 0 3px #ffd166, 0 0 34px rgba(255, 209, 102, 0.85);
@@ -423,19 +431,19 @@
         <!-- После первого спина -->
         <div id="wheel-first-prize-block">
           <div class="zoom-ball-circle" id="wheel-win-icon">🎁</div>
-          <div class="zoom-tag">✨ Первый приз:</div>
+          <div class="zoom-tag">✨ Первая попытка:</div>
           <div class="zoom-title" id="wheel-prize-text"></div>
         </div>
         <!-- После второго спина -->
         <div id="wheel-second-prize-block" style="display:none;">
           <div style="display:flex;gap:12px;width:100%;margin-bottom:6px;">
             <div style="flex:1;text-align:center;">
-              <div style="font-size:11px;font-weight:800;color:#ffd166;margin-bottom:4px;">Первый</div>
+              <div style="font-size:11px;font-weight:800;color:#ffd166;margin-bottom:4px;">Попытка 1</div>
               <div style="font-size:18px;margin-bottom:2px;" id="wheel-prize-1-icon">🎁</div>
               <div style="font-size:13px;font-weight:800;color:#fff;" id="wheel-prize-1-text"></div>
             </div>
             <div style="flex:1;text-align:center;">
-              <div style="font-size:11px;font-weight:800;color:#ffd166;margin-bottom:4px;">Второй</div>
+              <div style="font-size:11px;font-weight:800;color:#ffd166;margin-bottom:4px;">Попытка 2</div>
               <div style="font-size:18px;margin-bottom:2px;" id="wheel-prize-2-icon">🎁</div>
               <div style="font-size:13px;font-weight:800;color:#fff;" id="wheel-prize-2-text"></div>
             </div>
@@ -528,6 +536,7 @@
     userInteractionSeed: Date.now(),
     spinCounter: 0,
     lototronAnimId: null,
+    wheelAnimId: null,
     wheelSpinning: false,
     wheelRotation: 0,
     wheelSpinRepeats: 0  // счётчик автоспинов при совпадении
@@ -1189,7 +1198,7 @@
       const box = document.createElement("div");
       box.className = "gift-box";
       box.dataset.index = i;
-      box.innerHTML = `<div class="bow-knot"></div><span class="box-num">Коробка ${i + 1}</span>`;
+      box.innerHTML = `<div class="bow">🎀</div><div class="gift-badge">${i + 1}</div><span class="box-num">Коробка ${i + 1}</span>`;
       box.addEventListener("click", () => openBox(i));
       grid.appendChild(box);
     }
@@ -1279,6 +1288,48 @@
     }
   }
 
+  /* Вращение через requestAnimationFrame, а не CSS transition:
+     системная настройка «уменьшить движение» и WebView мессенджеров глушат
+     CSS-переходы (@media prefers-reduced-motion с !important сильнее инлайна) —
+     колесо перескакивало в результат без вращения. rAF от CSS не зависит. */
+  const WHEEL_SPIN_MS = 4800;
+
+  function bezierEase(x1, y1, x2, y2) {
+    const cx = 3 * x1, bx = 3 * (x2 - x1) - cx, ax = 1 - cx - bx;
+    const cy = 3 * y1, by = 3 * (y2 - y1) - cy, ay = 1 - cy - by;
+    const sample = (t, c, b, a) => ((a * t + b) * t + c) * t;
+    return function (u) {
+      if (u <= 0) return 0;
+      if (u >= 1) return 1;
+      let lo = 0, hi = 1, t = u;
+      for (let i = 0; i < 24; i++) {
+        const diff = sample(t, cx, bx, ax) - u;
+        if (Math.abs(diff) < 1e-6) break;
+        if (diff < 0) lo = t; else hi = t;
+        t = (lo + hi) / 2;
+      }
+      return sample(t, cy, by, ay);
+    };
+  }
+
+  function animateWheel(fromDeg, toDeg, durationMs, onDone) {
+    if (state.wheelAnimId) { cancelAnimationFrame(state.wheelAnimId); state.wheelAnimId = null; }
+    const canvas = $("wonder-wheel");
+    const ease = bezierEase(0.15, 0.85, 0.15, 1);
+    const startedAt = performance.now();
+    const frame = (now) => {
+      const t = Math.min(1, (now - startedAt) / durationMs);
+      canvas.style.transform = `rotate(${fromDeg + (toDeg - fromDeg) * ease(t)}deg)`;
+      if (t < 1) {
+        state.wheelAnimId = requestAnimationFrame(frame);
+      } else {
+        state.wheelAnimId = null;
+        onDone();
+      }
+    };
+    state.wheelAnimId = requestAnimationFrame(frame);
+  }
+
   function runWheelSpin(consumeAttempt) {
     if (state.wheelSpinning) return;
     if (consumeAttempt && state.attemptsLeft <= 0) return;
@@ -1315,14 +1366,8 @@
     const totalRotation = currentRotation + extraTurns + delta;
     state.wheelRotation = totalRotation;
 
-    wheelCanvas.style.transition = "none";
     wheelCanvas.style.transform = `rotate(${currentRotation}deg)`;
-    void wheelCanvas.offsetWidth;
-
-    wheelCanvas.style.transition = "transform 4.8s cubic-bezier(0.15, 0.85, 0.15, 1)";
-    wheelCanvas.style.transform = `rotate(${totalRotation}deg)`;
-
-    setTimeout(() => {
+    animateWheel(currentRotation, totalRotation, WHEEL_SPIN_MS, () => {
       // Сохраняем приз первого спина
       if (!state.firstPrize) {
         state.firstPrize = { ...wonSector };
@@ -1371,7 +1416,7 @@
       vibrate([60, 40, 60]);
       launchConfetti();
       state.wheelSpinning = false;
-    }, 5000);
+    });
   }
 
   window.spinWonderWheel = function () {
