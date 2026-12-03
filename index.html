@@ -26,6 +26,7 @@
   body.theme-dasha { background: linear-gradient(180deg, #3c1642 0%, #7b2cbf 35%, #e07a5f 70%, #1d3557 100%); }
   body.theme-anya { background: linear-gradient(180deg, #0f4c5c 0%, #1b6ca8 40%, #e36414 75%, #2b190e 100%); }
   body.theme-yulya { background: radial-gradient(circle at top, #7f1d1d 0%, #450a0a 55%, #1c0505 100%); }
+  body.theme-valera { background: linear-gradient(180deg, #191a1d 0%, #35291b 45%, #b3541e 78%, #111010 100%); }
   body.theme-ira { background: linear-gradient(135deg, #0f172a 0%, #1e293b 50%, #090d16 100%); }
   body.theme-default { background: radial-gradient(circle at top, #590d22 0%, #2b0610 65%, #120206 100%); }
 
@@ -477,7 +478,7 @@
       <div class="result-wish" id="result-wish"></div>
 
       <div class="coupon">
-        <div class="c-cap">Твой номер участницы</div>
+        <div class="c-cap">Твой билет</div>
         <div class="c-num" id="ticket-number">#2027-0000</div>
       </div>
 
@@ -497,14 +498,14 @@
   const NEW_YEAR_MSK = new Date("2027-01-01T00:00:00+03:00").getTime();
 
   const fakePrizeNames = [
-    "Розжиг для мангала 🔥",
-    "Рулетка 3 метра 📏",
-    "Одноразовый дождевик ☔",
-    "Наклейка на окно ❄️",
+    "Угли для мангала 🪵",
+    "Нарисованный улей 🐝",
+    "Фотка Трепача 📸",
     "Бумага со смываемой втулкой 🧻",
-    "Календарь Майя 🗿",
     "Настоящая большая скрепка 📎",
-    "Пакет-майка ЦУМ 🛍️"
+    "Спички 🔥",
+    "Женский парик 💇‍♀️",
+    "Скотч 📦"
   ];
 
   const baseWheelSectors = [
@@ -513,9 +514,9 @@
     { fullName: "Книга 📚", icon: "📚", color: "#b5830d" },
     { fullName: "Сертификат на WB 🛍️", icon: "🛍️", color: "#2d6a4f" },
     { fullName: "Бутылочка Алкоголя 🥃", icon: "🥃", color: "#7f1d1d" },
-    { fullName: "Проектор звездное небо ✨", icon: "✨", color: "#14532d" },
+    { fullName: "Подписка Окко на год 📺", icon: "📺", color: "#14532d" },
     { fullName: "Загадочный Сюрприз 🎁", icon: "🎁", color: "#b45309" },
-    { fullName: "Депозит в караоке компенсирует Дед Мороз 🎤", icon: "🎤", color: "#581c87" }
+    { fullName: "5 литров разливного 🍺", icon: "🍺", color: "#92400e" }
   ];
 
   const defaultWishes = [
@@ -861,6 +862,12 @@
       cardIllus.innerHTML = `<span class="hero-float">🏠</span><span class="hero-float">🎄</span><span class="hero-float">🧦</span>`;
       return "🐺 «Если год начинается красиво — значит, он твой. Главное — не тормозить на поворотах, а красиво входить в 2027-й» © Джейсон Стэйтем. 💖🥂";
     }
+    if (/(валер(?!ия))/.test(clean)) {
+      body.classList.add("theme-valera");
+      spawnBgIcons(["🔥", "💪", "🤝", "⚽", "🍺"]);
+      cardIllus.innerHTML = `<span class="hero-float">🔥</span><span class="hero-float">🤝</span><span class="hero-float">🍺</span>`;
+      return "🔥 По понятиям коротко, без лишнего базара: ты — человек-надёга, слово держишь, дело делаешь. Пусть в 2027-м всё будет чётко: мангал горит ровно, друзья приходят без звонка, а любые вопросы решаются красиво — по-соседски, за шашлычком. Уважение по полной! 🤝🍺";
+    }
     if (/(ир)/.test(clean)) {
       body.classList.add("theme-ira");
       spawnBgIcons(["💼", "📈", "🏙️", "🥂", "✨"]);
@@ -1090,7 +1097,7 @@
     const name = input.value.trim();
 
     if (name.length < 2) {
-      errorMsg.textContent = "Пожалуйста, введи своё имя, милая леди ✨";
+      errorMsg.textContent = "Пожалуйста, введи своё имя, дружище";
       input.focus();
       return;
     }
