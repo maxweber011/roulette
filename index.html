@@ -6,6 +6,8 @@
 <meta name="description" content="Новогодняя рулетка-лотерея для друзей: шар из лототрона или колесо удачи — крути и забирай свой сюрприз!">
 <meta property="og:title" content="С наступающим Новым 2027 годом! 🎄">
 <meta property="og:description" content="Магический лототрон и колесо удачи — крути и узнай свой новогодний сюрприз.">
+<meta property="og:url" content="https://maxweber.github.io/roulette/">
+<link rel="canonical" href="https://maxweber.github.io/roulette/">
 <meta name="theme-color" content="#081c15">
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🎄</text></svg>">
 <style>
@@ -46,6 +48,9 @@
 
   .magic-footnote {
     margin-top: 14px; font-size: 12.5px; font-weight: 700; color: #ffd166; letter-spacing: 0.3px;
+  }
+  .lock-note {
+    margin-top: 14px; font-size: 13px; line-height: 1.55; color: #ffd166;
   }
   .coupon {
     width: 100%; margin: 4px 0 0; padding: 12px 14px; border-radius: 16px;
@@ -343,6 +348,7 @@
       <button id="continueBtn" class="primary-btn" onclick="window.goToModeChoice()">Продолжить</button>
       <div id="error-msg"></div>
       <div class="magic-footnote" id="countdown-1">✨ До волшебства: … ✨</div>
+      <div class="lock-note" id="lock-note" style="display:none;">🎄 На этом устройстве розыгрыш уже состоялся.<br>Один билет — одна удача ✨</div>
     </div>
   </div>
 
@@ -462,7 +468,7 @@
       </div>
       <div class="result-wish" id="result-wish"></div>
 
-      <div class="coupon" onclick="window.handleSecretReset()">
+      <div class="coupon">
         <div class="c-cap">Твой номер участницы</div>
         <div class="c-num" id="ticket-number">#2027-0000</div>
       </div>
@@ -519,8 +525,6 @@
     currentPrize: null,  // приз текущего/последнего спина
     participantTicket: "",
     wishText: "",
-    secretTapCount: 0,
-    secretTapTimer: null,
     userInteractionSeed: Date.now(),
     spinCounter: 0,
     lototronAnimId: null,
@@ -769,7 +773,6 @@
 
   /* === Сохранение / Загрузка === */
   function saveResult() {
-    if (!storageAvailable) return;
     try {
       localStorage.setItem(STORAGE_KEY, JSON.stringify({
         name: state.participantName,
@@ -781,34 +784,164 @@
         wheelRotation: state.wheelRotation
       }));
     } catch (e) {}
+    saveEverywhere();
   }
 
-  function checkAlreadyPlayed() {
-    if (!storageAvailable) return false;
+  /* Метка «розыгрыш уже был» дублируется в 5 хранилищ:
+     localStorage, sessionStorage, cookie, IndexedDB, Cache Storage.
+     Чистка истории/кэша браузера метку не снимает; снимает только
+     полная очистка данных сайта (или приватный режим). */
+  const MARK_COOKIE = "ny2027_played";
+  const MARK_SESSION = "ny2027_mark";
+
+  function idbMark(mode, value, onDone) {
+    let req;
+    try { req = indexedDB.open("ny2027lottery", 1); } catch (e) { onDone(null); return; }
+    req.onupgradeneeded = function () {
+      try { req.result.createObjectStore("marks"); } catch (e) {}
+    };
+    req.onerror = function () { onDone(null); };
+    req.onsuccess = function () {
+      let out;
+      try {
+        const store = req.result.transaction("marks", mode === "r" ? "readonly" : "readwrite").objectStore("marks");
+        out = mode === "w" ? store.put(value, "played") : (mode === "d" ? store.delete("played") : store.get("played"));
+      } catch (e) { onDone(null); return; }
+      out.onsuccess = function () { onDone(out.result || null); };
+      out.onerror = function () { onDone(null); };
+    };
+  }
+
+  function cacheMark(mode, value, onDone) {
+    if (!("caches" in window)) { onDone(null); return; }
     try {
-      const raw = localStorage.getItem(STORAGE_KEY);
-      if (!raw) return false;
-      const saved = JSON.parse(raw);
-      if (saved && saved.name && saved.ticket && saved.prize) {
-        const nameMatches = saved.name.toLowerCase().replace(/ё/g, "е") === state.participantName.toLowerCase().replace(/ё/g, "е");
-        if (nameMatches) {
-          state.participantTicket = saved.ticket;
-          state.currentPrize = { fullName: saved.prize, icon: saved.prizeIcon || "🎁" };
-          state.firstPrize = saved.firstPrize ? { fullName: saved.firstPrize.name, icon: saved.firstPrize.icon } : null;
-          state.wishText = saved.wish || "";
-          state.wheelRotation = saved.wheelRotation || 0;
-          renderFinalCard(saved.name, saved.ticket, saved.prize, saved.firstPrize ? saved.firstPrize.name : null);
-          return true;
+      caches.open("ny2027-lottery-mark").then(function (store) {
+        if (mode === "w") {
+          store.put("/played", new Response(JSON.stringify(value))).then(function () { onDone(undefined); }, function () { onDone(undefined); });
+          return undefined;
         }
-        return false;
+        if (mode === "d") {
+          store.delete("/played").then(function () { onDone(undefined); }, function () { onDone(undefined); });
+          return undefined;
+        }
+        return store.match("/played");
+      }).then(function (hit) {
+        if (mode !== "r") return;
+        if (!hit) { onDone(null); return; }
+        hit.text().then(function (txt) {
+          try { onDone(JSON.parse(txt) || null); } catch (e) { onDone(null); }
+        }, function () { onDone(null); });
+      }, function () { onDone(null); });
+    } catch (e) { onDone(null); }
+  }
+
+  function markPayload(name, ticket, prize, prizeIcon, wish) {
+    return { name: name || "", ticket: ticket || "", prize: prize || "", prizeIcon: prizeIcon || "🎁", wish: wish || "" };
+  }
+
+  function saveEverywhere() {
+    if (!state.participantTicket || !state.currentPrize) return;
+    const payload = markPayload(state.participantName, state.participantTicket, state.currentPrize.fullName, state.currentPrize.icon, state.wishText);
+    try { sessionStorage.setItem(MARK_SESSION, JSON.stringify(payload)); } catch (e) {}
+    try {
+      const secure = location.protocol === "https:" ? "; Secure" : "";
+      document.cookie = MARK_COOKIE + "=" + encodeURIComponent(JSON.stringify(payload)) + "; max-age=31536000; path=/; SameSite=Lax" + secure;
+    } catch (e) {}
+    idbMark("w", payload, function () {});
+    cacheMark("w", payload, function () {});
+  }
+
+  /* === Служебный сброс для тестовых прогонов (только владелец) ===
+     Открыть ссылку с ?test=<токен> или #<токен>: метки стираются во всех
+     5 хранилищах, страница перезагружается уже без токена в адресе.
+     Токен держать в секрете — знающий может играть бесконечно. */
+  const OWNER_RESET_TOKEN = "dedmoroz-2027";
+
+  function ownerResetIfNeeded() {
+    let token = "";
+    try {
+      token = ((new URLSearchParams(location.search)).get("test") || "").trim();
+      if (!token && location.hash.length > 1) token = decodeURIComponent(location.hash.slice(1)).trim();
+    } catch (e) { return; }
+    if (token !== OWNER_RESET_TOKEN) return;
+
+    try { localStorage.removeItem(STORAGE_KEY); } catch (e) {}
+    try { sessionStorage.removeItem(MARK_SESSION); } catch (e) {}
+    try { document.cookie = MARK_COOKIE + "=; max-age=0; path=/"; } catch (e) {}
+    idbMark("d", null, function () {});
+    cacheMark("d", null, function () {});
+
+    const toast = document.createElement("div");
+    toast.textContent = "🔁 Тестовый сброс выполнен";
+    toast.style.cssText = "position:fixed;left:50%;bottom:26px;transform:translateX(-50%);background:rgba(15,18,25,.92);color:#7cf2cf;border:1px solid #06d6a0;padding:10px 18px;border-radius:20px;font-size:13px;z-index:99;";
+    document.body.appendChild(toast);
+
+    setTimeout(function () {
+      try {
+        const u = new URL(location.href);
+        u.searchParams.delete("test");
+        u.hash = "";
+        location.replace(u.href);
+      } catch (e) { location.reload(); }
+    }, 900);
+  }
+
+  function markReadSync() {
+    if (storageAvailable) {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) {
+          const s = JSON.parse(raw);
+          if (s && s.ticket && s.prize) return markPayload(s.name, s.ticket, s.prize, s.prizeIcon, s.wish);
+        }
+      } catch (e) {}
+    }
+    try {
+      const m = document.cookie.match(new RegExp("(?:^|;\\s*)" + MARK_COOKIE + "=([^;]*)"));
+      if (m) {
+        const s = JSON.parse(decodeURIComponent(m[1]));
+        if (s && s.ticket) return s;
       }
     } catch (e) {}
-    return false;
+    try {
+      const raw = sessionStorage.getItem(MARK_SESSION);
+      if (raw) {
+        const s = JSON.parse(raw);
+        if (s && s.ticket) return s;
+      }
+    } catch (e) {}
+    return null;
   }
 
-  /* Экран 1: когда пользователь ввёл имя и нажал «Продолжить» */
+  function markRead(cb) {
+    const syncHit = markReadSync();
+    if (syncHit) { cb(syncHit); return; }
+    idbMark("r", null, function (v) {
+      if (v) { cb(v); return; }
+      cacheMark("r", null, function (c) { cb(c); });
+    });
+  }
+
+  function showLockView() {
+    const card = document.querySelector("#screen-1 .welcome-card");
+    if (!card) return;
+    const ig = card.querySelector(".input-group");
+    const btn = $("continueBtn");
+    const note = $("lock-note");
+    if (ig) ig.style.display = "none";
+    if (btn) btn.style.display = "none";
+    if (note) note.style.display = "";
+  }
+
+  function restoreSavedResult(found) {
+    state.participantTicket = found.ticket;
+    state.currentPrize = { fullName: found.prize, icon: found.prizeIcon || "🎁" };
+    state.wishText = found.wish || "";
+    renderFinalCard(found.name || "Участница", found.ticket, found.prize, null);
+  }
+
+  /* Экран 1: кнопка «Продолжить» — с гейтом «один розыгрыш на устройство» */
   window.goToModeChoice = function () {
-    if (checkAlreadyPlayed()) return;
     const input = $("userName");
     const btn = $("continueBtn");
     const errorMsg = $("error-msg");
@@ -824,17 +957,29 @@
 
     ensureAudio();
     errorMsg.textContent = "";
-    state.participantName = name;
     btn.disabled = true;
-    try { launchConfetti(); } catch (e) {}
 
-    setTimeout(() => {
-      btn.disabled = false;
-      const title = $("greeting-title");
-      if (title) title.textContent = `${state.participantName}, призовой фонд 2027`;
-      renderAnimatedFakeList();
-      showScreen("screen-2");
-    }, 500);
+    markRead(function (found) {
+      if (found) {
+        btn.disabled = false;
+        const norm = function (s) { return (s || "").toLowerCase().replace(/ё/g, "е"); };
+        if (norm(found.name) === norm(name)) {
+          restoreSavedResult(found);
+        } else {
+          showLockView();
+        }
+        return;
+      }
+      state.participantName = name;
+      try { launchConfetti(); } catch (e) {}
+      setTimeout(() => {
+        btn.disabled = false;
+        const title = $("greeting-title");
+        if (title) title.textContent = `${state.participantName}, призовой фонд 2027`;
+        renderAnimatedFakeList();
+        showScreen("screen-2");
+      }, 500);
+    });
   };
 
   /* === Выбор способа на экране призового фонда === */
@@ -1257,19 +1402,6 @@
     );
   };
 
-  /* Секретный сброс: 5 быстрых касаний по номеру участницы на финальном экране */
-  window.handleSecretReset = function () {
-    if (!storageAvailable) return;
-    state.secretTapCount++;
-    clearTimeout(state.secretTapTimer);
-    state.secretTapTimer = setTimeout(() => { state.secretTapCount = 0; }, 1600);
-    if (state.secretTapCount >= 5) {
-      state.secretTapCount = 0;
-      try { localStorage.removeItem(STORAGE_KEY); } catch (e) {}
-      location.reload();
-    }
-  };
-
   /* === Снег === */
   const snowCanvas = $("snow-canvas");
   const confettiCanvas = $("confetti-canvas");
@@ -1372,6 +1504,11 @@
     resizeCanvases();
     initSnow();
   });
+
+  ownerResetIfNeeded();
+
+  /* Ранняя блокировка: если метка видна синхронно — форма запирается сразу при загрузке */
+  if (markReadSync()) showLockView();
 
   resizeCanvases();
   initSnow();
