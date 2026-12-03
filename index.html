@@ -3,6 +3,11 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
 <title>С наступающим Новым 2027 годом! 🎄</title>
+<meta name="description" content="Новогодняя рулетка-лотерея для друзей: шар из лототрона или колесо удачи — крути и забирай свой сюрприз!">
+<meta property="og:title" content="С наступающим Новым 2027 годом! 🎄">
+<meta property="og:description" content="Магический лототрон и колесо удачи — крути и узнай свой новогодний сюрприз.">
+<meta name="theme-color" content="#081c15">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🎄</text></svg>">
 <style>
   * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
   body {
@@ -10,7 +15,8 @@
     font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
     background: radial-gradient(circle at top, #1b4332 0%, #081c15 65%, #040d0a 100%);
     color: #fff; display: flex; flex-direction: column; align-items: center; justify-content: center;
-    min-height: 100vh; overflow-x: hidden; text-align: center; position: relative; transition: background 0.8s ease;
+    min-height: 100vh; min-height: 100dvh; overflow-x: hidden; text-align: center; position: relative;
+    transition: background 0.8s ease; touch-action: manipulation;
   }
   body.theme-nastya { background: radial-gradient(circle at 50% 20%, #240046 0%, #10002b 55%, #030014 100%); }
   body.theme-dasha { background: linear-gradient(180deg, #3c1642 0%, #7b2cbf 35%, #e07a5f 70%, #1d3557 100%); }
@@ -84,6 +90,7 @@
   #error-msg { margin-top: 10px; font-size: 13px; color: #ffd166; min-height: 18px; }
 
   .mode-choice { width: 100%; display: flex; flex-direction: column; gap: 14px; }
+  .mode-choice.locked { pointer-events: none; opacity: 0.55; }
   .mode-card {
     display: flex; flex-direction: column; align-items: flex-start; gap: 4px;
     padding: 18px 18px; border-radius: 18px; cursor: pointer; text-align: left;
@@ -309,38 +316,29 @@
       <div class="countdown" id="countdown-1">До Нового года по Москве: …</div>
       <p class="subtitle">Милая леди, введи своё имя — пусть новогоднее чудо выберет для тебя особенный сюрприз ✨</p>
       <div class="input-group">
-        <input type="text" id="userName" placeholder="Введи своё имя" autocomplete="off" onkeydown="if(event.key==='Enter') window.goToModeChoice()">
+        <input type="text" id="userName" placeholder="Введи своё имя" maxlength="30" autocomplete="off" onkeydown="if(event.key==='Enter') window.goToModeChoice()">
       </div>
       <button id="continueBtn" class="primary-btn" onclick="window.goToModeChoice()">Продолжить</button>
       <div id="error-msg"></div>
     </div>
   </div>
 
-  <!-- ЭКРАН ВЫБОРА -->
-  <div id="screen-mode" class="screen">
-    <h2 id="mode-title">Как будем выбирать приз?</h2>
-    <p class="subtitle">Выбери, что тебе ближе — довериться шару или самой открыть коробку 🎁</p>
-    <div class="mode-choice">
-      <div class="mode-card" role="button" tabindex="0" onclick="window.chooseMode('ball')">
-        <div class="mode-title">🎱 Пусть выпадет шар</div>
-        <div class="mode-desc">Классический лототрон: шары кружатся, и удача выбирает за тебя.</div>
-      </div>
-      <div class="mode-card" role="button" tabindex="0" onclick="window.chooseMode('box')">
-        <div class="mode-title">🎁 Хочу выбирать коробку</div>
-        <div class="mode-desc">Три подарочные коробки — открой ту, к которой тянется рука.</div>
-      </div>
-    </div>
-  </div>
-
-  <!-- ЭКРАН СПИСКА -->
+  <!-- ЭКРАН СПИСКА + ВЫБОР -->
   <div id="screen-2" class="screen">
     <h2 id="greeting-title">Призовой фонд 2027</h2>
     <p class="subtitle">Каждому подарку присвоен свой счастливый номер шара 🎱</p>
     <div class="prize-list" id="fake-prize-list"></div>
-    <button id="luckBtn" class="primary-btn" onclick="window.transformToLototron()" disabled>Испытать удачу</button>
+    <div class="mode-choice locked" id="mode-choice-wrap">
+      <div class="mode-card" role="button" tabindex="0" onclick="window.startLottery()">
+        <div class="mode-title">🎱 Лотерея</div>
+        <div class="mode-desc">Шары уже крутятся в лототроне — испытай удачу.</div>
+      </div>
+      <div class="mode-card" role="button" tabindex="0" onclick="window.pickBoxes()">
+        <div class="mode-title">🎁 Коробки</div>
+        <div class="mode-desc">Три коробки — открой ту, к которой тянется рука.</div>
+      </div>
+    </div>
   </div>
-
-  <!-- ЭКРАН КОРОБОК -->
   <div id="screen-boxes" class="screen">
     <h2>Выбери свою коробку</h2>
     <p class="subtitle">Интуиция подскажет верную 🎁</p>
@@ -359,7 +357,8 @@
         <div class="zoom-tag">🎱 Выпал шар:</div>
         <div class="zoom-title" id="zoom-prize-text"></div>
         <div class="zoom-actions">
-          <button id="go-wheel-btn" class="primary-btn" onclick="window.goToWheelFromBall()">Хочу покрутить барабан</button>
+          <button id="keep-ball-btn" class="primary-btn" onclick="window.keepBallPrize()" style="margin-bottom:2px;">✅ Сохранить приз</button>
+          <button id="go-wheel-btn" class="secondary-btn wheel-spin-again" onclick="window.goToWheelFromBall()">🎲 Рискнуть всем</button>
         </div>
       </div>
     </div>
@@ -373,7 +372,8 @@
       <div class="zoom-tag">✨ Твой приз:</div>
       <div class="zoom-title" id="box-prize-text"></div>
       <div class="zoom-actions">
-        <button class="primary-btn" onclick="window.goToWheelFromBall()">Хочу покрутить барабан</button>
+        <button class="primary-btn" onclick="window.keepBoxPrize()" style="margin-bottom:2px;">✅ Сохранить приз</button>
+        <button class="secondary-btn" onclick="window.goToWheelFromBall()">🎲 Рискнуть всем</button>
       </div>
     </div>
   </div>
@@ -415,13 +415,13 @@
         <div class="zoom-actions">
           <!-- Кнопки первого спина -->
           <div id="wheel-1st-actions">
-            <button class="primary-btn" onclick="window.acceptFirstPrize()" style="margin-bottom:8px;">Забрать 🎁</button>
-            <button class="secondary-btn wheel-spin-again" onclick="window.spinWonderWheel()">🍀 Крутить ещё раз!</button>
+            <button class="primary-btn" onclick="window.acceptFirstPrize()" style="margin-bottom:8px;">Забираю 🎁</button>
+            <button class="secondary-btn wheel-spin-again" onclick="window.spinWonderWheel()">🎲 Крутить ещё раз</button>
           </div>
           <!-- Кнопки второго спина -->
           <div id="wheel-2nd-actions" style="display:none;">
-            <button class="primary-btn" onclick="window.acceptFirstPrize()" style="margin-bottom:8px;">Оставить первый 🎁</button>
-            <button class="secondary-btn" onclick="window.acceptSecondPrize()">Взять второй 🍀</button>
+            <button class="primary-btn" onclick="window.acceptFirstPrize()" style="margin-bottom:8px;">🔄 Верни предыдущий</button>
+            <button class="secondary-btn" onclick="window.acceptSecondPrize()">💚 Хочу этот</button>
           </div>
         </div>
       </div>
@@ -556,6 +556,13 @@
 
   document.addEventListener("pointerdown", (e) => {
     state.userInteractionSeed = (state.userInteractionSeed * 31 + Math.floor(e.clientX * 100 + e.clientY + performance.now())) >>> 0;
+  });
+
+  document.addEventListener("keydown", (e) => {
+    if ((e.key === "Enter" || e.key === " ") && e.target.classList && e.target.classList.contains("mode-card") && !e.target.closest(".locked")) {
+      e.preventDefault();
+      e.target.click();
+    }
   });
 
   /* === Звук === */
@@ -802,34 +809,26 @@
 
     setTimeout(() => {
       btn.disabled = false;
-      const modeTitle = $("mode-title");
-      if (modeTitle) modeTitle.textContent = `${state.participantName}, как будем выбирать приз?`;
-      showScreen("screen-mode");
+      const title = $("greeting-title");
+      if (title) title.textContent = `${state.participantName}, призовой фонд 2027`;
+      renderAnimatedFakeList();
+      showScreen("screen-2");
     }, 500);
   };
 
-  /* === Экран выбора -> вход в игру === */
-  // Сбрасываем старый результат при переходе от выбора к игре
-  // Это позволяет нескольким подругам играть по одной ссылке без перезагрузки
-
-  /* === Выбор способа === */
-  window.chooseMode = function (mode) {
-    state.mode = mode;
-    if (mode === "ball") {
-      showScreen("screen-2");
-      renderAnimatedFakeList();
-    } else {
-      renderBoxes();
-      showScreen("screen-boxes");
-    }
+  /* === Выбор способа на экране призового фонда === */
+  window.pickBoxes = function () {
+    state.mode = "box";
+    renderBoxes();
+    showScreen("screen-boxes");
   };
 
   /* === Шары-список === */
   function renderAnimatedFakeList() {
     const listContainer = $("fake-prize-list");
-    const luckBtn = $("luckBtn");
+    const modeWrap = $("mode-choice-wrap");
     listContainer.innerHTML = "";
-    luckBtn.disabled = true;
+    if (modeWrap) modeWrap.classList.add("locked");
     state.generatedBallNumbers = generateUniqueBallNumbers(fakePrizeNames.length);
 
     fakePrizeNames.forEach((prizeText, index) => {
@@ -839,16 +838,14 @@
       listContainer.appendChild(row);
       setTimeout(() => {
         row.classList.add("visible");
-        if (index === fakePrizeNames.length - 1) luckBtn.disabled = false;
+        if (index === fakePrizeNames.length - 1 && modeWrap) modeWrap.classList.remove("locked");
       }, 150 + index * 180);
     });
   }
 
   /* === Лототрон === */
-  window.transformToLototron = function () {
-    const luckBtn = $("luckBtn");
-    if (luckBtn) luckBtn.disabled = true;
-
+  window.startLottery = function () {
+    state.mode = "ball";
     document.querySelectorAll(".prize-row").forEach((row, index) => {
       setTimeout(() => row.classList.add("morph-to-ball"), index * 60);
     });
@@ -866,6 +863,7 @@
       startLototronPhysics();
 
       const fakeIdx = getRandomInt(fakePrizeNames.length);
+      state.lastBallIndex = fakeIdx;
       setTimeout(() => {
         const numEl = $("zoom-ball-num");
         const prizeEl = $("zoom-prize-text");
@@ -994,6 +992,11 @@
   /* === Коробки === */
   let boxesState = null;
 
+  function extractPrizeEmoji(text) {
+    const m = text.match(/([\u{1F600}-\u{1F64F}\u{1F300}-\u{1F5FF}\u{1F680}-\u{1F6FF}\u{1F900}-\u{1F9FF}\u{2600}-\u{26FF}\u{2700}-\u{27BF}\u{FE00}-\u{FE0F}\u{1F000}-\u{1F02F}\u{1F0A0}-\u{1F0FF}\u{200D}])/u);
+    return m ? m[1] : "🎁";
+  }
+
   function renderBoxes() {
     boxesState = null;
 
@@ -1025,8 +1028,7 @@
     });
 
     const prize = boxesState.prizes[index];
-    const emojiMatch = prize.match(/([\u{1F600}-\u{1F64F}\u{1F300}-\u{1F5FF}\u{1F680}-\u{1F6FF}\u{1F900}-\u{1F9FF}\u{2600}-\u{26FF}\u{2700}-\u{27BF}\u{FE00}-\u{FE0F}\u{1F000}-\u{1F02F}\u{1F0A0}-\u{1F0FF}\u{200D}])/u);
-    const prizeEmoji = emojiMatch ? emojiMatch[1] : "🎁";
+    const prizeEmoji = extractPrizeEmoji(prize);
     setTimeout(() => {
       const prizeTextEl = $("box-prize-text");
       const winIconEl = $("box-win-icon");
@@ -1036,6 +1038,21 @@
       launchConfetti();
     }, 700);
   }
+
+  /* === Сохранить промежуточный приз === */
+  window.keepBallPrize = function () {
+    if (typeof state.lastBallIndex !== "number") return;
+    const prizeName = fakePrizeNames[state.lastBallIndex];
+    state.currentPrize = { fullName: prizeName, icon: extractPrizeEmoji(prizeName) };
+    window.acceptPrize();
+  };
+
+  window.keepBoxPrize = function () {
+    if (!boxesState || boxesState.chosen < 0) return;
+    const prizeName = boxesState.prizes[boxesState.chosen];
+    state.currentPrize = { fullName: prizeName, icon: extractPrizeEmoji(prizeName) };
+    window.acceptPrize();
+  };
 
   /* === Колесо === */
   function drawWonderWheel(sectors) {
@@ -1083,12 +1100,12 @@
     }
   }
 
-  window.spinWonderWheel = function () {
+  function runWheelSpin(consumeAttempt) {
     if (state.wheelSpinning) return;
-    if (state.attemptsLeft <= 0) return;
+    if (consumeAttempt && state.attemptsLeft <= 0) return;
 
     state.wheelSpinning = true;
-    state.attemptsLeft--;
+    if (consumeAttempt) state.attemptsLeft--;
     updateAttemptsUI();
 
     const wheelCanvas = $("wonder-wheel");
@@ -1139,7 +1156,7 @@
           if (state.wheelSpinRepeats <= 3) {
             state.wheelSpinning = false;
             updateAttemptsUI();
-            setTimeout(() => spinWonderWheel(), 1500);
+            setTimeout(() => runWheelSpin(false), 1500);
             return;
           }
           // Лимит автоспинов — принимаем приз
@@ -1178,6 +1195,10 @@
       launchConfetti();
       state.wheelSpinning = false;
     }, 5000);
+  }
+
+  window.spinWonderWheel = function () {
+    runWheelSpin(true);
   };
 
   window.acceptFirstPrize = function () {
@@ -1212,6 +1233,19 @@
       state.currentPrize.fullName,
       firstPrizeName
     );
+  };
+
+  /* Секретный сброс: 5 быстрых касаний по номеру участницы на финальном экране */
+  window.handleSecretReset = function () {
+    if (!storageAvailable) return;
+    state.secretTapCount++;
+    clearTimeout(state.secretTapTimer);
+    state.secretTapTimer = setTimeout(() => { state.secretTapCount = 0; }, 1600);
+    if (state.secretTapCount >= 5) {
+      state.secretTapCount = 0;
+      try { localStorage.removeItem(STORAGE_KEY); } catch (e) {}
+      location.reload();
+    }
   };
 
   /* === Снег === */
