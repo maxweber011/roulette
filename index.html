@@ -1,7 +1,7 @@
 <html lang="ru">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
 <title>С наступающим Новым 2027 годом! 🎄</title>
 <meta name="description" content="Новогодняя рулетка-лотерея для друзей: шар из лототрона или колесо удачи — крути и забирай свой сюрприз!">
 <meta property="og:title" content="С наступающим Новым 2027 годом! 🎄">
@@ -12,6 +12,8 @@
   * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
   body {
     margin: 0; padding: 15px;
+    padding-left: max(15px, env(safe-area-inset-left));
+    padding-right: max(15px, env(safe-area-inset-right));
     font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
     background: radial-gradient(circle at top, #1b4332 0%, #081c15 65%, #040d0a 100%);
     color: #fff; display: flex; flex-direction: column; align-items: center; justify-content: center;
@@ -42,15 +44,30 @@
   h2 { margin: 0 0 6px; font-size: 22px; line-height: 1.25; color: #ffd166; text-shadow: 0 2px 10px rgba(255, 209, 102, 0.4); }
   p.subtitle { margin: 0 0 16px; font-size: 14px; line-height: 1.4; color: #d8f3dc; opacity: 0.95; max-width: 340px; }
 
-  .countdown {
-    display: inline-block; margin-bottom: 14px; padding: 6px 14px; border-radius: 20px;
-    background: rgba(255, 209, 102, 0.14); border: 1px dashed rgba(255, 209, 102, 0.6);
-    font-size: 12.5px; font-weight: 700; color: #ffd166; letter-spacing: 0.3px;
+  .magic-footnote {
+    margin-top: 14px; font-size: 12.5px; font-weight: 700; color: #ffd166; letter-spacing: 0.3px;
   }
+  .coupon {
+    width: 100%; margin: 4px 0 0; padding: 12px 14px; border-radius: 16px;
+    border: 2px dashed #ffd166; background: rgba(255, 209, 102, 0.1);
+  }
+  .coupon .c-cap {
+    font-size: 10.5px; font-weight: 800; letter-spacing: 1.2px; color: #d8f3dc; opacity: 0.85;
+    margin-bottom: 4px; text-transform: uppercase;
+  }
+  .coupon .c-num {
+    font-size: 24px; font-weight: 900; color: #ffd166; letter-spacing: 1px;
+    text-shadow: 0 0 14px rgba(255, 209, 102, 0.4);
+  }
+  .rfooter {
+    width: 100%; margin-top: 12px; padding-top: 12px; font-size: 12px; line-height: 1.55; color: #cbd5e1;
+    border-top: 1px solid rgba(255, 255, 255, 0.14);
+  }
+  .rfooter b { color: #ffd166; }
 
   .welcome-card {
-    width: 100%; padding: 28px 22px; border-radius: 22px; background: rgba(255, 255, 255, 0.08);
-    backdrop-filter: blur(10px); border: 1px solid rgba(255, 209, 102, 0.4); box-shadow: 0 10px 30px rgba(0, 0, 0, 0.4);
+    width: 100%; padding: 28px 22px; border-radius: 22px; background: rgba(15, 18, 25, 0.45);
+    -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px); border: 1px solid rgba(255, 209, 102, 0.4); box-shadow: 0 10px 30px rgba(0, 0, 0, 0.4);
     display: flex; flex-direction: column; align-items: center;
   }
   .input-group { width: 100%; margin-bottom: 18px; }
@@ -87,7 +104,8 @@
     letter-spacing: 0.5px;
   }
 
-  #error-msg { margin-top: 10px; font-size: 13px; color: #ffd166; min-height: 18px; }
+  #error-msg { margin-top: 8px; font-size: 13px; color: #ffd166; }
+  #error-msg:empty { display: none; }
 
   .mode-choice { width: 100%; display: flex; flex-direction: column; gap: 14px; }
   .mode-choice.locked { pointer-events: none; opacity: 0.55; }
@@ -104,7 +122,7 @@
   .prize-list { width: 100%; display: flex; flex-direction: column; gap: 8px; margin-bottom: 20px; }
   .prize-row {
     display: flex; align-items: center; justify-content: space-between; padding: 10px 14px; border-radius: 14px;
-    background: rgba(255, 255, 255, 0.09); border: 1px solid rgba(255, 209, 102, 0.35); backdrop-filter: blur(6px);
+    background: rgba(255, 255, 255, 0.09); border: 1px solid rgba(255, 209, 102, 0.35);
     opacity: 0; transform: translateX(-25px); transition: all 0.4s cubic-bezier(0.22, 1, 0.36, 1);
   }
   .prize-row.visible { opacity: 1; transform: translateX(0); }
@@ -122,7 +140,7 @@
 
   .boxes-grid { width: 100%; display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin-bottom: 16px; }
   .gift-box {
-    position: relative; aspect-ratio: 1 / 1.12; border-radius: 16px; cursor: pointer;
+    position: relative; aspect-ratio: 1 / 1.12; min-height: 116px; border-radius: 16px; cursor: pointer;
     background: linear-gradient(180deg, #ef233c 0%, #9d0f24 100%);
     border: 2px solid #ffd166; display: flex; flex-direction: column; align-items: center; justify-content: center;
     box-shadow: 0 6px 18px rgba(0, 0, 0, 0.5); transition: transform 0.18s, box-shadow 0.2s;
@@ -172,7 +190,7 @@
   @keyframes magicBlink { 0% { opacity: 0.25; transform: scale(0.97); } 100% { opacity: 1; transform: scale(1.03); } }
 
   .lototron-container {
-    position: relative; width: min(88vw, 350px); height: min(88vw, 350px); margin: 4px auto 12px;
+    position: relative; width: min(88vw, 350px, 58vh); height: min(88vw, 350px, 58vh); margin: 4px auto 12px;
     display: flex; align-items: center; justify-content: center;
   }
   .lototron-globe {
@@ -187,7 +205,7 @@
   canvas#lototron-canvas { width: 100%; height: 100%; display: block; }
 
   .wheel-wrapper {
-    position: relative; width: min(90vw, 365px); height: min(90vw, 365px); margin: 6px auto 10px;
+    position: relative; width: min(90vw, 365px, 62vh); height: min(90vw, 365px, 62vh); margin: 6px auto 10px;
     border-radius: 50%; padding: 10px; background: linear-gradient(145deg, #ffd166, #b5830d);
     box-shadow: 0 0 38px rgba(255, 209, 102, 0.4), inset 0 0 12px rgba(0,0,0,0.5);
   }
@@ -242,7 +260,7 @@
 
   .result-card {
     width: 100%; padding: 20px 16px; border-radius: 22px; background: rgba(15, 18, 25, 0.62);
-    backdrop-filter: blur(12px); border: 1.5px solid rgba(255, 209, 102, 0.65); box-shadow: 0 12px 35px rgba(0, 0, 0, 0.55);
+    -webkit-backdrop-filter: blur(12px); backdrop-filter: blur(12px); border: 1.5px solid rgba(255, 209, 102, 0.65); box-shadow: 0 12px 35px rgba(0, 0, 0, 0.55);
     display: flex; flex-direction: column; align-items: center; text-align: center;
   }
   .card-illustration { width: 100%; margin-bottom: 10px; display: flex; justify-content: center; align-items: center; gap: 14px; font-size: 36px; }
@@ -251,32 +269,12 @@
   .hero-float:nth-child(3) { animation-delay: 0.8s; }
   @keyframes floatHero { 0%, 100% { transform: translateY(0px) rotate(-3deg); } 50% { transform: translateY(-7px) rotate(3deg); } }
 
-  .ticket-badge {
-    display: inline-block; margin-bottom: 10px; padding: 5px 15px; border-radius: 20px;
-    background: rgba(255, 209, 102, 0.22); border: 1px solid #ffd166; font-size: 13.5px; font-weight: 800; color: #ffd166; letter-spacing: 0.6px;
-    user-select: none;
-  }
-  .participant-counter {
-    display: inline-block; margin-bottom: 10px; padding: 5px 14px; border-radius: 20px;
-    background: rgba(6, 214, 160, 0.14); border: 1px solid rgba(6, 214, 160, 0.55);
-    font-size: 12.5px; font-weight: 700; color: #7cf2cf;
-  }
   .result-label { font-size: 15.5px; color: #e2e8f0; margin-bottom: 4px; }
   .result-label strong { color: #ffd166; font-weight: 800; }
   .result-prize { font-size: 20.5px; font-weight: 800; color: #ffffff; line-height: 1.25; margin-bottom: 12px; text-shadow: 0 2px 8px rgba(0,0,0,0.5); }
   .result-wish {
     font-size: 13px; color: #f8fafc; background: rgba(255, 255, 255, 0.08); border: 1px solid rgba(255, 255, 255, 0.16);
-    border-radius: 14px; padding: 11px 12px; line-height: 1.42; margin-bottom: 12px; width: 100%;
-  }
-
-  .result-screenshot {
-    width: 100%; font-size: 12.5px; font-weight: 600; color: #ffd166; background: rgba(217, 4, 41, 0.35);
-    border: 1px solid rgba(255, 209, 102, 0.4); padding: 9px 8px; border-radius: 12px; margin: 10px 0 9px; line-height: 1.38; text-align: center;
-  }
-  .result-save-num { font-size: 13px; font-weight: 700; color: #ffffff; margin-bottom: 7px; line-height: 1.3; }
-  .result-draw-date {
-    font-size: 12px; font-weight: 700; color: #ffd166; background: rgba(255, 209, 102, 0.15);
-    padding: 6px 13px; border-radius: 20px; border: 1px dashed rgba(255, 209, 102, 0.6);
+    border-radius: 14px; padding: 11px 12px; line-height: 1.42; margin-bottom: 4px; width: 100%;
   }
 
   @keyframes floatBgItem {
@@ -285,15 +283,41 @@
     80% { opacity: 0.75; }
     100% { transform: translateY(-10vh) scale(1.1); opacity: 0; }
   }
-  .bg-floater { position: absolute; bottom: -40px; animation: floatBgItem linear infinite; filter: drop-shadow(0 0 8px rgba(255, 255, 255, 0.35)); }
+  .bg-floater { position: absolute; bottom: -40px; animation: floatBgItem linear infinite; text-shadow: 0 0 8px rgba(255, 255, 255, 0.35); }
 
   #mute-btn {
-    position: fixed; top: 12px; right: 12px; z-index: 60;
+    position: fixed; top: calc(12px + env(safe-area-inset-top)); right: calc(12px + env(safe-area-inset-right)); z-index: 60;
     width: 44px; height: 44px; border-radius: 50%; border: 1.5px solid rgba(255, 209, 102, 0.6);
     background: rgba(0, 0, 0, 0.35); color: #ffd166; font-size: 20px; cursor: pointer;
-    display: flex; align-items: center; justify-content: center; backdrop-filter: blur(6px);
+    display: flex; align-items: center; justify-content: center; -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px);
   }
   #mute-btn:active { transform: scale(0.92); }
+
+  /* === Адаптив: малые экраны / низкие вьюпорты === */
+  @media (max-height: 700px), (max-width: 379px) {
+    h1 { font-size: 23px; }
+    h2 { font-size: 19px; }
+    .subtitle { font-size: 13px; margin-bottom: 12px; }
+    .welcome-card { padding: 20px 16px; }
+    .prize-list { gap: 6px; margin-bottom: 14px; }
+    .prize-row { padding: 7px 10px; border-radius: 12px; }
+    .prize-name { font-size: 12.5px; line-height: 1.25; }
+    .ball-badge { min-width: 42px; height: 27px; font-size: 12px; }
+    .mode-choice { gap: 10px; }
+    .mode-card { padding: 13px 15px; }
+    .mode-card .mode-title { font-size: 16px; }
+    .mode-card .mode-desc { font-size: 12px; }
+    .winning-ball-zoom { padding: 14px 12px; border-radius: 20px; }
+    .zoom-ball-circle { width: 54px; height: 54px; font-size: 18px; margin-bottom: 7px; }
+    .zoom-tag { font-size: 11.5px; }
+    .zoom-title { font-size: 16.5px; }
+    .zoom-actions { margin-top: 10px; gap: 8px; }
+    .result-card { padding: 16px 13px; }
+    .attempts-pill { font-size: 12px; padding: 5px 13px; }
+  }
+  @media (max-width: 379px) {
+    .prize-list { display: grid; grid-template-columns: 1fr 1fr; align-items: stretch; }
+  }
 
   @media (prefers-reduced-motion: reduce) {
     *, *::before, *::after { animation-duration: 0.001ms !important; animation-iteration-count: 1 !important; transition-duration: 0.001ms !important; }
@@ -312,14 +336,13 @@
   <!-- ЭКРАН 1 -->
   <div id="screen-1" class="screen active">
     <div class="welcome-card">
-      <h1>✨ С наступающим<br>Новым 2027 годом! ✨</h1>
-      <div class="countdown" id="countdown-1">До Нового года по Москве: …</div>
-      <p class="subtitle">Милая леди, введи своё имя — пусть новогоднее чудо выберет для тебя особенный сюрприз ✨</p>
+      <h1>✨ С наступающим<br>2027 годом! ✨</h1>
       <div class="input-group">
-        <input type="text" id="userName" placeholder="Введи своё имя" maxlength="30" autocomplete="off" onkeydown="if(event.key==='Enter') window.goToModeChoice()">
+        <input type="text" id="userName" placeholder="Введи своё имя ✨" maxlength="30" autocomplete="off" onkeydown="if(event.key==='Enter') window.goToModeChoice()">
       </div>
       <button id="continueBtn" class="primary-btn" onclick="window.goToModeChoice()">Продолжить</button>
       <div id="error-msg"></div>
+      <div class="magic-footnote" id="countdown-1">✨ До волшебства: … ✨</div>
     </div>
   </div>
 
@@ -432,8 +455,6 @@
   <div id="screen-5" class="screen">
     <div class="result-card">
       <div class="card-illustration" id="card-illustration"></div>
-      <div class="ticket-badge" id="ticket-number" onclick="window.handleSecretReset()">Номер участницы: #2027-0000</div>
-      <div class="countdown" id="countdown-2">До Нового года по Москве: …</div>
       <div class="result-label" id="result-label"></div>
       <div id="prizes-block">
         <div class="result-prize" id="result-text"></div>
@@ -441,12 +462,15 @@
       </div>
       <div class="result-wish" id="result-wish"></div>
 
-      <div class="result-screenshot">
-        📸 Сделай скриншот этого экрана и отправь тому,<br>
-        кто прислал эту лотерею!
+      <div class="coupon" onclick="window.handleSecretReset()">
+        <div class="c-cap">Твой номер участницы</div>
+        <div class="c-num" id="ticket-number">#2027-0000</div>
       </div>
-      <div class="result-save-num">✨ Главное сохрани уникальный номер участника! ✨</div>
-      <div class="result-draw-date">🎄 Уникальный номер участвует в розыгрыше 31 декабря 🎁</div>
+
+      <div class="rfooter">
+        🎄 Розыгрыш номера — <b>31 декабря</b><br>
+        📸 Отправь скриншот этого экрана организатору
+      </div>
     </div>
   </div>
 
@@ -637,13 +661,10 @@
     } else {
       const days = Math.floor(diff / 86400000);
       const hours = Math.floor((diff % 86400000) / 3600000);
-      const mins = Math.floor((diff % 3600000) / 60000);
-      text = `До Нового года по Москве: ${days} д. ${hours} ч. ${mins} мин.`;
+      text = `✨ До волшебства: ${days} д. ${hours} ч. ✨`;
     }
     const c1 = $("countdown-1");
-    const c2 = $("countdown-2");
     if (c1) c1.textContent = text;
-    if (c2) c2.textContent = text;
   }
   updateCountdowns();
   setInterval(updateCountdowns, 60000);
@@ -720,7 +741,7 @@
   /* === Финал === */
   function renderFinalCard(name, ticket, prize, firstPrizeName) {
     const ticketEl = $("ticket-number");
-    if (ticketEl) ticketEl.textContent = `Номер участницы: ${ticket}`;
+    if (ticketEl) ticketEl.textContent = ticket;
 
     const labelEl = $("result-label");
     if (labelEl) {
@@ -874,6 +895,7 @@
           magicText.textContent = "Приз в студию";
           magicText.classList.add("done");
         }
+        stopLototronPhysics();
         playDing();
         vibrate([50, 30, 50]);
       }, 3600);
@@ -1257,6 +1279,7 @@
   let confettiPieces = [];
   let confettiRunning = false;
   let snowRunning = false;
+  let snowFrameTick = 0;
 
   function resizeCanvases() {
     if (snowCanvas && confettiCanvas) {
@@ -1267,7 +1290,7 @@
 
   function initSnow() {
     const mem = navigator.deviceMemory || 4;
-    const count = mem <= 2 ? 30 : 65;
+    const count = mem <= 2 ? 26 : 46;
     snowflakes = Array.from({ length: count }, () => ({
       x: Math.random() * window.innerWidth,
       y: Math.random() * window.innerHeight,
@@ -1279,14 +1302,19 @@
 
   function animateSnow() {
     if (reducedMotion || !sCtx) return;
+    snowFrameTick++;
+    if (snowFrameTick % 2 === 0) {
+      requestAnimationFrame(animateSnow);
+      return;
+    }
     sCtx.clearRect(0, 0, snowCanvas.width, snowCanvas.height);
     sCtx.fillStyle = "rgba(255, 255, 255, 0.75)";
     sCtx.beginPath();
     for (const f of snowflakes) {
       sCtx.moveTo(f.x, f.y);
       sCtx.arc(f.x, f.y, f.r, 0, Math.PI * 2);
-      f.y += f.speed;
-      f.x += f.drift;
+      f.y += f.speed * 2;
+      f.x += f.drift * 2;
       if (f.y > snowCanvas.height) { f.y = -5; f.x = Math.random() * snowCanvas.width; }
     }
     sCtx.fill();
